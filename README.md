@@ -1,25 +1,45 @@
-# AI-ALL
-
-[![npm](https://img.shields.io/npm/v/@ai.all/aiall)](https://www.npmjs.com/package/@ai.all/aiall)
-[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![repo](https://img.shields.io/badge/github-ai--all--ai%2Faiall-blue)](https://github.com/ai-all-ai/aiall)
-
-> **One project file for every AI agent.** Portable instructions and entrypoints, no resident service, no runtime dependencies.
+<div align="center">
+  <img src="https://raw.githubusercontent.com/ai-all-ai/aiall/main/brand/ai-all.svg" width="220" alt="AI.ALL" />
+  <p><strong>One project instruction system for every AI agent.</strong><br />Portable rules, managed entrypoints, and independent product packs.</p>
+  <p>
+    <a href="https://www.npmjs.com/package/@ai.all/aiall"><img src="https://img.shields.io/npm/v/@ai.all/aiall?label=npm" alt="npm version" /></a>
+    <a href="https://img.shields.io/node/v/@ai.all/aiall"><img src="https://img.shields.io/node/v/@ai.all/aiall?label=Node.js" alt="Node.js version" /></a>
+    <a href="https://github.com/ai-all-ai/aiall/actions/workflows/ci.yml"><img src="https://github.com/ai-all-ai/aiall/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
+  </p>
+</div>
 
 ```bash
 npx @ai.all/aiall init
 ```
 
-AI-ALL creates a project-wide `ALL.md` registry and minimal native entrypoints, which point each coding agent to common rules. It does **not** claim that every agent automatically expands Markdown links, discovers arbitrary skill directories, or obeys all instructions. Real agent loading must be smoke-tested per product/version.
+AI.ALL creates a project-wide `ALL.md` registry and minimal native entrypoints, which point each coding agent to common rules. It does **not** claim that every agent automatically expands Markdown links, discovers arbitrary skill directories, or obeys all instructions. Real agent loading must be smoke-tested per product and version.
 
 > This repository is the source of `@ai.all/aiall`. Publishing to npm is always manual; see [Release](#release).
 
-## Related
+## Documentation
 
-- **npm:** [@ai.all/aiall](https://www.npmjs.com/package/@ai.all/aiall)
-- **GitHub:** [ai-all-ai/aiall](https://github.com/ai-all-ai/aiall)
-- **Web standard:** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) installs as the `ds7` pack. See [Packs](#packs).
-- **Terms:** [docs/GLOSSARY.md](docs/GLOSSARY.md) defines pack, directive, managed block and entrypoint.
+| Start here for | Guide |
+| --- | --- |
+| Install and use the CLI | [Quick start](#quick-start) · [Commands](#commands) |
+| Understand agent support | [Adapter notes](docs/COMPATIBILITY.md) · [Supported adapters](#supported-adapters-and-caveats) |
+| Understand packs and product boundaries | [Packs](#packs) · [Ecosystem](docs/ECOSYSTEM.md) · [Glossary](docs/GLOSSARY.md) |
+| Prepare a release or contribution | [Release process](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) |
+
+## Product ecosystem
+
+<!-- ecosystem:begin -->
+### Product boundaries
+
+| Product | Responsibility | Release status |
+| --- | --- | --- |
+| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. | Published on npm `latest` |
+| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | Framework-independent web standards, architecture guidance, templates, and quality checks. | Published on npm `latest` |
+| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. | Pre-release on npm `next` |
+| [DS](https://github.com/ai-all-ai/ds) (`@ai.all/ds`, not published) | Planned production build and optimization engine; not yet published or supported as an installable package. | In development; not published |
+
+See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).
+<!-- ecosystem:end -->
 
 ## Quick start
 
@@ -27,7 +47,7 @@ Run the commands in the root folder of your project. Nothing is installed perman
 
 ```bash
 npx @ai.all/aiall init     # creates the files listed below; existing files are kept
-npx @ai.all/aiall check    # verifies the files and the links in ALL.md
+npx @ai.all/aiall check    # verifies managed files and links in ALL.md
 ```
 
 Then open `ALL.md` and add your project's own rules below the packs block. Commit the files (see [Git and team workflows](#git-and-team-workflows)).
@@ -40,10 +60,10 @@ To run from a source checkout instead, use `node ./bin/cli.js` in place of `npx 
 
 | Command | Behavior | Writes files? |
 | --- | --- | --- |
-| `init` | Create missing `ALL.md`, initial guides, configured native entrypoints and `.ai/aiall.json`. With `--detect`, select the agents found on PATH or in the project | Yes; create-only |
+| `init` | Create missing `ALL.md`, initial guides, configured native entrypoints, `.ai/ecosystem.md` and `.ai/aiall.json`. With `--detect`, select the agents found on PATH or in the project | Yes; create-only |
 | `packs` | `packs list`, `packs add <name>`, `packs remove <name>`: enable or disable packs and refresh the packs block in `ALL.md` | Yes; `--dry-run` previews |
 | `detect` | Report detectable CLI installation, adapter-specific project files and configured selection separately | No |
-| `sync` | Create missing baseline docs and entrypoints, and refresh the packs block in `ALL.md`; never overwrites your text | Yes |
+| `sync` | Create missing baseline docs and entrypoints, and refresh managed ecosystem and packs blocks; preserves text outside them | Yes |
 | `check` | Check required files, managed adapter differences, Markdown paths in `ALL.md` | No |
 | `doctor` | `check` plus detection evidence | No |
 | `upgrade` | Print the installed version. With `--check`, compare it with npm and print the upgrade command | No; `--check` reads the npm registry |
@@ -70,14 +90,15 @@ Default native adapters for a new project: `codex`, `claude`, `gemini`. Optional
 
 ### Safety / idempotence
 
-- `init` and `sync` create missing instructions and **never overwrite an existing instruction file**. An explicit `--agents` may update only `.ai/aiall.json`; removing an agent from that list never deletes its existing entrypoint.
+- `init` and `sync` create missing instructions and **never overwrite existing custom instructions**. An explicit `--agents` may update only `.ai/aiall.json`; removing an agent from that list never deletes its existing entrypoint.
+- `.ai/ecosystem.md` is managed only between its markers; project text outside that block is preserved. A custom file without markers is left untouched and reported as a warning.
 - `.ai/aiall.json` is validated before use. Invalid JSON, unsupported schema versions, malformed agent lists and unknown names are errors.
 - Writes are preflighted; newly created files are rolled back if a later write fails. The configuration is replaced atomically. Concurrent external edits cannot be fully locked by a local CLI.
 - `--dry-run` previews file creations and configuration changes without writes.
 - `check` returns nonzero when required files are missing, managed entrypoints drift or file links in `ALL.md` break.
 - `--json` returns one JSON object with `ok`, `command`, `code`, `errors`, `warnings`, `results`, and `issues`; diagnostics go to stdout as JSON without human-readable messages.
 - For `detect`, `results` is the per-agent evidence list. For `doctor`, it contains both `files` (the check results) and `detected` (that evidence list).
-- Custom entrypoints that do not contain AI-ALL's generated marker result in **warnings**, not destructive repairs; verify actual native loading in the IDE.
+- Custom entrypoints that do not contain AI.ALL's generated marker result in **warnings**, not destructive repairs; verify actual native loading in the IDE.
 - The CLI refuses to read or write through symlinks in managed paths and flags unsafe or external `ALL.md` links.
 - No network requests are made by default. `upgrade --check` reads the npm registry, and only when you pass the flag.
 - No automatic Git operations or postinstall scripts are used.
@@ -95,6 +116,7 @@ project/
 ├── GEMINI.md                     # Native Gemini import of ALL.md
 ├── .ai/
 │   ├── aiall.json                # Selected native adapters
+│   ├── ecosystem.md              # Product boundaries and compatibility
 │   ├── GOVERNANCE.md             # Rules for updating the instruction system
 │   ├── rules/
 │   │   ├── security.md
@@ -129,7 +151,7 @@ These custom docs and skills are **not generated by default**. The developer or 
 
 ## Packs
 
-A **pack** is a named set of agent directives. AI-ALL ships the `aiall-core` pack. Other packs are normal npm packages. `@ai.all/ds7` is the recommended pack for web projects.
+A **pack** is a named set of agent directives. AI.ALL ships the `aiall-core` pack. Other packs are normal npm packages. `@ai.all/ds7` is the recommended engineering standard for web projects.
 
 The project stores only the list of enabled packs, never their text:
 
@@ -145,7 +167,7 @@ The project stores only the list of enabled packs, never their text:
 npx @ai.all/ds7
 ```
 
-DS7 runs `aiall init` itself and adds the `ds7` pack. Install order does not matter.
+DS7 runs `aiall init` itself and adds the `ds7` pack. Install order does not matter. UI remains an independent package and can add its own optional pack.
 
 > Packs were added in version 0.3.0.
 
@@ -157,7 +179,7 @@ When a user wants a permanent rule: search existing references, avoid duplicates
 
 ## Git and team workflows
 
-Commit `ALL.md`, `AGENTS.md`, the selected native entrypoints, `.ai/`, and the project-owned skills. Do **not** commit API tokens or `.env` secrets. AI-ALL does not read or change `.gitignore`, does not change branches, does not stage files and does not commit. Add your own ignore rules for dependencies, build output and local secrets; the `.gitignore` of this repository is one example. For simultaneous agents, use separate worktrees and review diffs; `git status` is useful but is not a lock.
+Commit `ALL.md`, `AGENTS.md`, the selected native entrypoints, `.ai/`, and the project-owned skills. Do **not** commit API tokens or `.env` secrets. AI.ALL does not read or change `.gitignore`, does not change branches, does not stage files and does not commit. Add your own ignore rules for dependencies, build output and local secrets; the `.gitignore` of this repository is one example. For simultaneous agents, use separate worktrees and review diffs; `git status` is useful but is not a lock.
 
 Optional CI workflow for the **target** repository (you add it yourself):
 
@@ -172,7 +194,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npx --yes @ai.all/aiall@1.0.0 check
+      - run: npx --yes @ai.all/aiall@1.1.0 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.

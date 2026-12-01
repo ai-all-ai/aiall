@@ -1,7 +1,8 @@
 {
   "name": "@ai.all/aiall",
-  "version": "1.0.0",
-  "description": "Portable AI agent instructions and skills initializer, detector and validator",
+  "version": "1.1.0",
+  "description": "Portable AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry",
+  "author": "Igor Orlov",
   "homepage": "https://github.com/ai-all-ai/aiall#readme",
   "type": "module",
   "bin": {
@@ -9,12 +10,16 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check bin/cli.js && node --check src/core.js && node --test",
-    "format": "npx --yes prettier@3.6.2 --write \"**/*.{js,mjs,cjs,json,yml,yaml}\"",
-    "format:check": "npx --yes prettier@3.6.2 --check \"**/*.{js,mjs,cjs,json,yml,yaml}\""
+    "check": "node --check bin/cli.js && node --check src/core.js && node --check scripts/sync-ecosystem.mjs && npm run ecosystem:check && node --test",
+    "ecosystem:sync": "node scripts/sync-ecosystem.mjs",
+    "ecosystem:check": "node scripts/sync-ecosystem.mjs --check",
+    "format": "npx --yes prettier@3.10.1 --write \"**/*.{js,mjs,cjs,json,yml,yaml}\"",
+    "format:check": "npx --yes prettier@3.10.1 --check \"**/*.{js,mjs,cjs,json,yml,yaml}\""
   },
   "files": [
+    "brand/",
     "bin/",
+    "docs/",
     "src/",
     "templates/",
     "README.md",
@@ -30,8 +35,13 @@
   },
   "keywords": [
     "ai",
+    "ai-agents",
+    "ai.all",
     "agents",
     "instructions",
+    "agent-skills",
+    "ecosystem",
+    "developer-tools",
     "codex",
     "claude",
     "gemini",
