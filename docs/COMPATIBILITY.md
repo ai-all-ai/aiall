@@ -1,6 +1,6 @@
 # Adapter sources and verification notes
 
-> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web architecture standard delivered as the `ds7` pack of AI-ALL. AI-ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
+> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web engineering standard delivered as the `ds7` pack of AI.ALL. AI.ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
 
 
 The CLI implements only the small list in `src/core.js`. This directory does not make third-party code available, install plugins or guarantee prompt loading. Review current vendor documentation before relying on a native adapter in a particular version/mode.
@@ -27,15 +27,15 @@ The CLI implements only the small list in `src/core.js`. This directory does not
 
 Agent compliance is probabilistic and cannot be proven by file existence alone. Use CI, repository permissions and real tests for enforceable guarantees.
 
-## AI-ALL detection and adapter selection
+## AI.ALL detection and adapter selection
 
 `aiall detect --json` reports separate evidence:
 
 - `installed`: `true`/`false` only for supported command-line executables that can be checked on `PATH`; `null` means this version cannot reliably detect installation (for example, an IDE application).
-- `projectFiles`: the exact native adapter file AI-ALL recognizes in the project. A shared `AGENTS.md` is listed as a project file, not proof that Codex is installed.
+- `projectFiles`: the exact native adapter file AI.ALL recognizes in the project. A shared `AGENTS.md` is listed as a project file, not proof that Codex is installed.
 - `selected`: whether `.ai/aiall.json` explicitly selects the adapter.
 
-These are not interchangeable. In particular, selection records project intent, and a native file's presence does not prove that the agent loaded it. AI-ALL does not scan private application directories or guess from arbitrary skills.
+These are not interchangeable. In particular, selection records project intent, and a native file's presence does not prove that the agent loaded it. AI.ALL does not scan private application directories or guess from arbitrary skills.
 
 ## Configuration and safe synchronization
 
@@ -48,7 +48,7 @@ These are not interchangeable. In particular, selection records project intent, 
 }
 ```
 
-`init`/`sync` use this list unless `--agents` is given. An explicit list updates the config only after the selected files have been preflighted and missing files have been safely created. Existing instructions are preserved; removing an adapter from the list does not remove its file. On a write error, AI-ALL removes only files it created during that operation and leaves an existing config untouched. Config replacement uses a same-directory atomic rename; first creation uses an exclusive hard link so it cannot overwrite a concurrently-created file. `--dry-run` does not write.
+`init`/`sync` use this list unless `--agents` is given. An explicit list updates the config only after the selected files have been preflighted and missing files have been safely created. Existing instructions are preserved; removing an adapter from the list does not remove its file. On a write error, AI.ALL removes only files it created during that operation and leaves an existing config untouched. Config replacement uses a same-directory atomic rename; first creation uses an exclusive hard link so it cannot overwrite a concurrently-created file. `--dry-run` does not write.
 
 The CLI rejects symlinks in managed paths and checks Markdown links for project containment. This avoids following known external links, but portable path-based filesystem APIs cannot eliminate every race if another process replaces a checked parent directory during the operation. Run sync in a repository not concurrently modified by an untrusted process.
 

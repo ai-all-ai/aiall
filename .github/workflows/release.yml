@@ -43,7 +43,7 @@ jobs:
         run: |
           prerelease=""
           [[ "$TAG" == *-* ]] && prerelease="--prerelease"
-          title="AI-ALL $TAG"
+          title="AI.ALL $TAG"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" $prerelease
           else

@@ -1,6 +1,19 @@
 # Changelog
 
-All notable changes to AI-ALL are recorded here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/). Earlier versions are in the git history.
+All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/). Earlier versions are in the git history.
+
+## [Unreleased]
+
+## [1.1.0] — 2026-12-02
+
+### Added
+- A canonical product registry with generated ecosystem documentation, package README sections and shared brand assets.
+- A managed `.ai/ecosystem.md` snapshot that updates without replacing project text outside its markers.
+
+### Changed
+- Add a task-oriented documentation index to the README.
+- Include `docs/` in the npm package so the documentation linked from the README is available after installation.
+- Align current public branding and maintainer metadata with AI.ALL and Igor Orlov.
 
 ## [1.0.0] — 2026-11-14
 
