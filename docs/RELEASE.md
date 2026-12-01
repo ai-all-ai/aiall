@@ -1,6 +1,6 @@
 # Release process
 
-> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web architecture standard delivered as the `ds7` pack of AI-ALL. AI-ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
+> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web engineering standard delivered as the `ds7` pack of AI.ALL. AI.ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
 
 
 1. Review changes and run `npm run check`, `npm pack --dry-run`.

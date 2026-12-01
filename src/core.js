@@ -66,12 +66,14 @@ const originalConfigContent = Symbol('originalConfigContent');
 
 const packsBegin = '<!-- aiall:begin packs -->';
 const packsEnd = '<!-- aiall:end packs -->';
+const ecosystemBegin = '<!-- ecosystem:begin -->';
+const ecosystemEnd = '<!-- ecosystem:end -->';
 const defaultPacks = ['aiall-core'];
 const packNamePattern = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const corePack = () => ({
   name: 'aiall-core',
   version: JSON.parse(fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8')).version,
-  title: 'AI-ALL core routing',
+  title: 'AI.ALL core routing',
   directives: [
     {
       id: 'aiall.governance',
@@ -115,6 +117,13 @@ const corePack = () => ({
       title: 'Plugins, MCP and tools',
       summary: 'Read before changing plugin, MCP or tool integrations.',
       doc: '.ai/integrations/registry.md',
+    },
+    {
+      id: 'aiall.ecosystem',
+      title: 'AI.ALL ecosystem',
+      summary:
+        'Read before changing product ownership, dependencies, compatibility or shared branding.',
+      doc: '.ai/ecosystem.md',
     },
   ],
 });
@@ -202,6 +211,25 @@ function replaceBlock(text, block) {
   return text.slice(0, begin) + block + text.slice(end + packsEnd.length);
 }
 
+function replaceEcosystemBlock(text, expected, file) {
+  const expectedBegin = expected.indexOf(ecosystemBegin);
+  const expectedEnd = expected.indexOf(ecosystemEnd);
+  const begin = text.indexOf(ecosystemBegin);
+  const end = text.indexOf(ecosystemEnd);
+  if (expectedBegin < 0 || expectedEnd < expectedBegin)
+    throw Error(`The packaged ecosystem template has invalid markers`);
+  if (begin === -1 && end === -1) return null;
+  if (begin === -1 || end < begin)
+    throw Error(`${file} has an unmatched ecosystem marker; fix or remove it, then run sync again`);
+  if (
+    text.indexOf(ecosystemBegin, begin + ecosystemBegin.length) !== -1 ||
+    text.indexOf(ecosystemEnd, end + ecosystemEnd.length) !== -1
+  )
+    throw Error(`${file} must contain exactly one ecosystem marker pair`);
+  const body = expected.slice(expectedBegin + ecosystemBegin.length, expectedEnd);
+  return text.slice(0, begin + ecosystemBegin.length) + body + text.slice(end);
+}
+
 function allMdEntry(root, block) {
   const { dest, exists } = preparePath(root, 'ALL.md');
   if (!exists)
@@ -220,6 +248,19 @@ function allMdEntry(root, block) {
     previousContent,
     content: replaceBlock(previousContent, block),
   };
+}
+
+function ecosystemEntry(root) {
+  const name = '.ai/ecosystem.md';
+  const { dest, exists } = preparePath(root, name);
+  const expected = readTemplate('ecosystem.md');
+  if (!exists) return { name, dest, exists, content: expected };
+
+  const previousContent = fs.readFileSync(dest, 'utf8');
+  const content = replaceEcosystemBlock(previousContent, expected, name);
+  return content === null
+    ? { name, dest, exists, content: previousContent }
+    : { name, dest, exists, managed: true, previousContent, content };
 }
 
 function checkPacksBlock(root, packs, allStat, issues) {
@@ -441,7 +482,7 @@ function removeCreated(files, dirs) {
   return errors;
 }
 
-function writeConfig(root, entry, createdFiles, createdDirs) {
+function writeManagedFile(root, entry, createdFiles, createdDirs) {
   const { dest, content, exists } = entry;
   ensureDirectory(root, path.dirname(dest), createdDirs);
   const temp = path.join(
@@ -453,11 +494,11 @@ function writeConfig(root, entry, createdFiles, createdDirs) {
     fs.writeFileSync(temp, content, { flag: 'wx' });
     tempCreated = true;
     if (exists) {
-      safePath(root, configFile);
+      safePath(root, entry.name);
       const current = maybeStat(dest);
-      if (!current || !current.isFile()) throw Error(`${configFile} changed during update`);
+      if (!current || !current.isFile()) throw Error(`${entry.name} changed during update`);
       if (fs.readFileSync(dest, 'utf8') !== entry.previousContent)
-        throw Error(`${configFile} changed during update`);
+        throw Error(`${entry.name} changed during update`);
       fs.renameSync(temp, dest);
       tempCreated = false;
     } else {
@@ -487,9 +528,10 @@ function applyPlan(root, plan) {
           results.push({ status: 'preserved', file: entry.name });
           continue;
         }
-        writeConfig(
+        writeManagedFile(
           root,
           {
+            name: entry.name,
             dest: entry.dest,
             content: entry.content,
             exists: true,
@@ -521,7 +563,7 @@ function applyPlan(root, plan) {
     }
     const configEntry = plan.find((entry) => entry.configuration);
     if (configEntry) {
-      writeConfig(root, configEntry, createdFiles, createdDirs);
+      writeManagedFile(root, configEntry, createdFiles, createdDirs);
       results.push({ status: configEntry.exists ? 'updated' : 'created', file: configFile });
     } else results.push({ status: 'preserved', file: configFile });
     return results;
@@ -612,6 +654,18 @@ function check(root, agents, config) {
     }
     results.push({ file: name, status: 'present' });
   }
+  const ecosystem = ecosystemEntry(root);
+  if (!ecosystem.exists) {
+    issues.push(`Missing: ${ecosystem.name}`);
+    results.push({ file: ecosystem.name, status: 'missing' });
+  } else if (!ecosystem.managed) {
+    warnings.push(`Custom ecosystem document: ${ecosystem.name}; verify its product data manually`);
+    results.push({ file: ecosystem.name, status: 'custom' });
+  } else {
+    if (ecosystem.content !== ecosystem.previousContent)
+      issues.push(`Managed ecosystem document differs: ${ecosystem.name}`);
+    results.push({ file: ecosystem.name, status: 'present' });
+  }
   const all = safePath(root, 'ALL.md'),
     allStat = maybeStat(all);
   if (!allStat) {
@@ -660,7 +714,8 @@ function syncProject({ dir, agents, agentsSpecified, packs, packsChanged, savedC
     ? { ...(savedConfig || {}), schemaVersion: 1, agents, packs }
     : null;
   const plan = preflight(dir, files, configValue, savedConfig?.[originalConfigContent]);
-  plan.unshift(allMdEntry(dir, packsBlock));
+  plan.push(ecosystemEntry(dir));
+  plan.push(allMdEntry(dir, packsBlock));
   if (dryRun) {
     const results = planResults(plan);
     if (!updateConfig) results.push({ status: 'preserved', file: configFile });
@@ -670,7 +725,7 @@ function syncProject({ dir, agents, agentsSpecified, packs, packsChanged, savedC
 }
 
 function usage() {
-  return `AI-ALL — shared agent instructions
+  return `AI.ALL — shared project instructions
 
 Usage: aiall <command> [--path DIR] [--agents codex,claude,...] [--dry-run] [--json]
 
@@ -678,8 +733,8 @@ Commands:
   init     Create ALL.md, project rules and native entrypoints (no overwrite)
            --detect selects the agents found on PATH or present in the project
   detect   Show installation, project-file and configured-selection evidence
-  sync     Add missing entrypoints; refresh the packs block in ALL.md; keep your text
-  check    Validate required files, managed entrypoints, packs block and ALL.md links
+  sync     Add missing entrypoints; refresh managed ecosystem and packs blocks
+  check    Validate required files, managed blocks, entrypoints and ALL.md links
   packs    List, add or remove packs: packs [list|add <name>|remove <name>]
   doctor   check plus detection evidence
   upgrade  Show the installed version; --check compares it with npm
@@ -786,9 +841,9 @@ export async function run(raw) {
       }
       const message =
         status === 'update-available'
-          ? `AI-ALL ${latest} is available (installed ${current}). Run: npm i -g @ai.all/aiall@latest, then aiall sync --dry-run, aiall sync and aiall check. Text outside the packs block in ALL.md is never changed.`
+          ? `AI.ALL ${latest} is available (installed ${current}). Run: npm i -g @ai.all/aiall@latest, then aiall sync --dry-run, aiall sync and aiall check. Text outside managed blocks is never changed.`
           : status === 'up-to-date'
-            ? `AI-ALL ${current} is the latest version.`
+            ? `AI.ALL ${current} is the latest version.`
             : status === 'unknown'
               ? `Could not check npm (${error}). Installed version: ${current}.`
               : `Installed version: ${current}. Run with --check to compare with npm.`;

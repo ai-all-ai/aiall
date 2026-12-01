@@ -32,6 +32,7 @@ test('init creates complete base and check succeeds', () => {
       'CLAUDE.md',
       'GEMINI.md',
       '.ai/GOVERNANCE.md',
+      '.ai/ecosystem.md',
       '.ai/aiall.json',
     ])
       assert.ok(fs.existsSync(path.join(root, file)), file);
@@ -126,6 +127,46 @@ test('init and sync never overwrite user instructions', () => {
     assert.ok(allText.startsWith('CUSTOM CONTENT'));
     assert.ok(allText.includes('<!-- aiall:begin packs -->'));
     assert.equal(fs.readFileSync(path.join(root, 'AGENTS.md'), 'utf8'), 'CUSTOM AGENT');
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('sync refreshes the ecosystem block and preserves project text outside it', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init').status, 0);
+    const file = path.join(root, '.ai/ecosystem.md');
+    let text = fs.readFileSync(file, 'utf8');
+    text += '\n## Project note\n\nKEEP ME\n';
+    fs.writeFileSync(file, text);
+    fs.writeFileSync(file, text.replace('# AI.ALL ecosystem', '# Stale ecosystem'));
+
+    const stale = run(root, 'check');
+    assert.equal(stale.status, 1);
+    assert.match(stale.stdout, /Managed ecosystem document differs/);
+    const result = run(root, 'sync');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    text = fs.readFileSync(file, 'utf8');
+    assert.ok(text.includes('# AI.ALL ecosystem'));
+    assert.ok(text.includes('KEEP ME'));
+    assert.equal(run(root, 'check').status, 0);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('sync preserves a custom ecosystem file without managed markers', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init').status, 0);
+    const file = path.join(root, '.ai/ecosystem.md');
+    fs.writeFileSync(file, '# Project-owned ecosystem notes\n');
+    assert.equal(run(root, 'sync').status, 0);
+    assert.equal(fs.readFileSync(file, 'utf8'), '# Project-owned ecosystem notes\n');
+    const result = run(root, 'check');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /Custom ecosystem document/);
   } finally {
     cleanup(root);
   }
