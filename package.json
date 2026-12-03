@@ -1,6 +1,6 @@
 {
   "name": "@ai.all/aiall",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Portable AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry",
   "author": "Igor Orlov",
   "homepage": "https://github.com/ai-all-ai/aiall#readme",
@@ -11,6 +11,7 @@
   "scripts": {
     "test": "node --test",
     "check": "node --check bin/cli.js && node --check src/core.js && node --check scripts/sync-ecosystem.mjs && npm run ecosystem:check && node --test",
+    "verify": "npm run format:check && npm run check && npm pack --dry-run",
     "ecosystem:sync": "node scripts/sync-ecosystem.mjs",
     "ecosystem:check": "node scripts/sync-ecosystem.mjs --check",
     "format": "npx --yes prettier@3.10.1 --write \"**/*.{js,mjs,cjs,json,yml,yaml}\"",
