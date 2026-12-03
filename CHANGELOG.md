@@ -4,6 +4,15 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-03
+
+### Changed
+- Ecosystem tables now show live npm and GitHub release badges instead of hand-written versions, in every product README, `docs/ECOSYSTEM.md` and the tap.
+- Generated workflows and CI use `actions/setup-node` v7.
+
+### Fixed
+- The generated install block keeps a space before the comment on the winget line.
+
 ## [1.2.0] — 2026-12-03
 
 ### Added
@@ -57,7 +66,8 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 - The `ALL.md` template no longer has a routing table; sections are renumbered.
 - Package metadata: public npm access, homepage and bug tracker.
 
-[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/ai-all-ai/aiall/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ai-all-ai/aiall/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ai-all-ai/aiall/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ai-all-ai/aiall/compare/v0.3.0...v1.0.0

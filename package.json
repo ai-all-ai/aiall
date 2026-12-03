@@ -1,6 +1,6 @@
 {
   "name": "@ai.all/aiall",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Portable AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry",
   "author": "Igor Orlov",
   "homepage": "https://github.com/ai-all-ai/aiall#readme",

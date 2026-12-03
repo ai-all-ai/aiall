@@ -29,38 +29,37 @@ function link(product) {
   return `[${product.name}](${repo}) ([\`${product.package}\`](https://www.npmjs.com/package/${product.package}))`;
 }
 
-function releaseStatus(product) {
-  if (!product.releaseChannel) {
-    return product.status === 'prerelease'
-      ? 'Pre-release candidate; not yet published'
-      : 'In development; not published';
-  }
-  const channel = product.status === 'prerelease' ? 'next' : 'latest';
-  const published = channel === 'next' ? product.versions.npmNext : product.versions.npmLatest;
-  if (published !== product.versions.local) {
-    return `Release pending; npm \`${channel}\` is ${published ?? 'not published'}`;
-  }
-  return channel === 'next' ? 'Pre-release on npm `next`' : 'Published on npm `latest`';
+const shields = 'https://img.shields.io';
+
+function badges(product) {
+  const org = registry.brand.githubOrganization;
+  const npm = `https://www.npmjs.com/package/${product.package}`;
+  const repo = `https://github.com/${org}/${product.githubRepository}`;
+  return {
+    latest: `[![npm latest](${shields}/npm/v/${product.package}?label=latest)](${npm})`,
+    next: `[![npm next](${shields}/npm/v/${product.package}/next?label=next)](${npm}?activeTab=versions)`,
+    release: `[![GitHub release](${shields}/github/v/release/${org}/${product.githubRepository}?include_prereleases&label=release)](${repo}/releases)`,
+  };
 }
 
 function productRows() {
   return registry.products
-    .map(
-      (product) =>
-        `| ${link(product)} | ${product.versions.local} | ${product.summary} | ${releaseStatus(product)} |`,
-    )
+    .map((product) => {
+      const badge = badges(product);
+      return `| ${link(product)} | ${badge.latest} | ${badge.next} | ${badge.release} | ${product.summary} |`;
+    })
     .join('\n');
 }
 
-const productHeader = `| Product | Version | Responsibility | Release status |
-| --- | --- | --- | --- |`;
+const productHeader = `| Product | npm \`latest\` | npm \`next\` | GitHub release | Responsibility |
+| --- | --- | --- | --- | --- |`;
 
 function versionTable() {
   const rows = registry.products
-    .map(
-      (product) =>
-        `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${product.versions.npmLatest ?? 'Not published'} | ${product.versions.npmNext ?? 'No next tag'} | ${product.versions.githubLatestRelease ?? 'No release'} | ${product.versions.tested ?? 'Not tested'} |`,
-    )
+    .map((product) => {
+      const badge = badges(product);
+      return `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${badge.latest} | ${badge.next} | ${badge.release} | ${product.versions.tested ?? 'Not tested'} |`;
+    })
     .join('\n');
   return `| Product | Release version | npm \`latest\` | npm \`next\` | Latest GitHub release | Tested version |
 | --- | --- | --- | --- | --- | --- |
@@ -101,7 +100,7 @@ ${products}
 
 ## Versions
 
-Release versions come from the checked-out manifests; npm and GitHub values are the snapshot dated above.
+Release versions come from the checked-out manifests; npm and GitHub columns are live badges and update on their own.
 
 ${versionTable()}
 
@@ -164,7 +163,7 @@ ${notes}
 
 ## Version sources
 
-The version columns are a dated snapshot, not inferred from package ranges. Release versions come from the checked-out manifests and are the versions each product is releasing; npm values come from the registry dist-tags; GitHub values come from the latest public release; tested versions refer to the package version used by the recorded verification. Refresh the snapshot deliberately before a release.
+Release versions come from the checked-out manifests and are the versions each product is releasing. The npm and GitHub columns are live shields.io badges read from the registry dist-tags and the latest public release, so they never need manual edits. Tested versions refer to the package version used by the recorded verification.
 
 ${versionTable()}
 
@@ -220,7 +219,13 @@ function installSection(product, manifest) {
   const { install } = product;
   const spec = install.distTag ? `${product.package}@${install.distTag}` : product.package;
   const add = `npm install ${install.dev ? '--save-dev ' : ''}${spec}`;
-  const width = Math.max(add.length, install.start.length, 'brew install node'.length) + 2;
+  const width =
+    Math.max(
+      add.length,
+      install.start.length,
+      'brew install node'.length,
+      'winget install OpenJS.NodeJS.LTS'.length,
+    ) + 2;
   const line = (command, comment) => (comment ? `${command.padEnd(width)}# ${comment}` : command);
   return `Requires Node.js ${nodeRequirement(manifest)} or newer. Run the commands in the root folder of your project.
 
