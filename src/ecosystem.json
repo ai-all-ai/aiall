@@ -23,11 +23,8 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.2.0",
-        "npmLatest": "1.2.0",
-        "npmNext": null,
-        "githubLatestRelease": "v1.1.0",
-        "tested": "1.2.0"
+        "local": "1.3.0",
+        "tested": "1.3.0"
       },
       "install": {
         "bin": "aiall",
@@ -61,9 +58,6 @@
       ],
       "versions": {
         "local": "2.12.0",
-        "npmLatest": "2.11.0",
-        "npmNext": "2.8.0",
-        "githubLatestRelease": "v2.11.0",
         "tested": "2.12.0"
       },
       "install": {
@@ -102,9 +96,6 @@
       ],
       "versions": {
         "local": "1.0.0",
-        "npmLatest": "0.4.0-beta.4",
-        "npmNext": "0.4.0-beta.4",
-        "githubLatestRelease": "v0.4.0",
         "tested": "1.0.0"
       },
       "install": {
@@ -130,9 +121,6 @@
       "dependencies": [],
       "versions": {
         "local": "0.1.0-beta.0",
-        "npmLatest": "0.1.0-beta.0",
-        "npmNext": "0.1.0-beta.0",
-        "githubLatestRelease": "v0.1.0-beta.0",
         "tested": "0.1.0-beta.0"
       },
       "install": {
