@@ -1,16 +1,13 @@
 # Release process
 
-> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web engineering standard delivered as the `ds7` pack of AI.ALL. AI.ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
-
-
-1. Review changes and run `npm run check`, `npm pack --dry-run`.
+1. Review changes and run `npm run verify` (format check, `npm run check`, `npm pack --dry-run`).
 2. Confirm package name `@ai.all/aiall`, the version, and repository metadata in `package.json`.
 3. Check `npm view @ai.all/aiall versions --json` before choosing a new version.
-4. Ensure `LICENSE`, `README.md`, `bin/`, `src/` and `templates/` are included in the npm tarball. `docs/` remains GitHub-only unless explicitly added to package files.
+4. Ensure `LICENSE`, `README.md`, `bin/`, `brand/`, `docs/`, `src/` and `templates/` are included in the npm tarball (`npm pack --dry-run`), and nothing else.
 5. Review the Git diff and commit/push to the intended repository with owner permission.
-6. Publish the exact version to npm only with explicit owner authorization; use npm 2FA / passkey / Trusted Publishing where configured.
+6. Push the matching `vVERSION` tag only with explicit owner authorization. Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, the workflow shared by all AI.ALL packages: it checks the tag against `package.json` and `CHANGELOG.md`, runs `npm run verify`, publishes to npm with provenance through trusted publishing (environment `npm`; final versions go to `latest`, `-beta.N` pre-releases to `next`), then creates the GitHub Release from the matching `CHANGELOG.md` section and, for final versions, asks `ai-all-ai/homebrew-tap` to update the formula. **Pushing a tag publishes the package**, so push it only when the release is approved. A manual fallback is `npm publish --access public --tag latest` with 2FA.
 7. Verify `npm view @ai.all/aiall@VERSION version dist.tarball` and exercise `npx @ai.all/aiall@VERSION init` in a fresh temporary project.
-8. Publish a GitHub Release for the matching `vVERSION` tag after npm publication is confirmed.
+8. Check that the GitHub Release for `vVERSION` exists and shows the CHANGELOG notes.
 
 ## Compatibility check before publishing
 
@@ -23,4 +20,4 @@ Run this once for each release, in an empty folder, with the tarball of the new 
 
 Homebrew needs no step from this repository. The tap repository `ai-all-ai/homebrew-tap` checks the npm `latest` version every six hours and opens a pull request that updates its formula. Review and merge that pull request after its checks pass.
 
-No automation in this repository publishes to npm or creates GitHub Releases.
+The release workflow is generated from this repository into DS7, UI and DS by `npm run ecosystem:sync`; edit it here only.

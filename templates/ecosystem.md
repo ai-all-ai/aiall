@@ -3,7 +3,7 @@
 
 <!-- Generated from src/ecosystem.json by scripts/sync-ecosystem.mjs. -->
 
-**Registry snapshot checked:** 2026-12-02<br>
+**Registry snapshot checked:** 2026-12-03<br>
 **Brand and organization:** AI.ALL · GitHub `ai-all-ai` · npm scope `@ai.all`<br>
 **Maintainer metadata:** Igor Orlov
 
@@ -11,12 +11,12 @@ This file is generated from the AI.ALL product registry. Package names and repos
 
 ## Product boundaries
 
-| Product | Responsibility | Release status |
-| --- | --- | --- |
-| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. | Published on npm `latest` |
-| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | Framework-independent web standards, architecture guidance, templates, and quality checks. | Published on npm `latest` |
-| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. | Pre-release on npm `next` |
-| [DS](https://github.com/ai-all-ai/ds) (`@ai.all/ds`, not published) | Planned production build and optimization engine; not yet published or supported as an installable package. | In development; not published |
+| Product | Version | Responsibility | Release status |
+| --- | --- | --- | --- |
+| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | 1.2.0 | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. | Published on npm `latest` |
+| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | 2.12.0 | Framework-independent web standards, architecture guidance, templates, and quality checks. | Release pending; npm `latest` is 2.11.0 |
+| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | 1.0.0 | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. | Release pending; npm `latest` is 0.4.0-beta.4 |
+| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | 0.1.0-beta.0 | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. | Pre-release on npm `next` |
 
 ## Dependency boundaries
 
@@ -45,7 +45,7 @@ This file is generated from the AI.ALL product registry. Package names and repos
 - DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.
 - UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.
 - DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.
-- DS is a future production optimization engine. Do not describe it as a CSS-only package or imply that it is available today.
+- DS 0.1.0-beta.0 is a tested beta on npm `next`. DS7 and UI can consume it through its Node API or Nuxt module; its API remains experimental.
 
 | Integration | Supported use |
 | --- | --- |
@@ -54,25 +54,25 @@ This file is generated from the AI.ALL product registry. Package names and repos
 | UI alone | Vue components and styles without AI.ALL or DS7. |
 | AI.ALL + UI | Optional UI pack and synchronization when AI.ALL is present. |
 | DS7 + UI | Current Nuxt scaffold and Brandbook integration. DS7 depends on UI for this supported workflow. |
-| DS | Planned production optimization engine; not installable or covered by a compatibility promise. |
+| DS | Tested beta on npm `next` (CLI, Node API, Nuxt module); no stable compatibility promise. |
 
 ## Version sources
 
-The version columns are a dated snapshot, not inferred from package ranges. Local versions come from the checked-out manifests; npm values come from the registry dist-tags; GitHub values come from the latest public release; tested versions refer to the package version used by the recorded verification. Refresh the snapshot deliberately before a release.
+The version columns are a dated snapshot, not inferred from package ranges. Release versions come from the checked-out manifests and are the versions each product is releasing; npm values come from the registry dist-tags; GitHub values come from the latest public release; tested versions refer to the package version used by the recorded verification. Refresh the snapshot deliberately before a release.
 
-| Product | Local manifest | npm `latest` | npm `next` | Latest GitHub release | Tested version |
+| Product | Release version | npm `latest` | npm `next` | Latest GitHub release | Tested version |
 | --- | --- | --- | --- | --- | --- |
-| AI.ALL | 1.1.0 | 1.1.0 | No next tag | v1.1.0 | 1.1.0 |
-| DS7 | 2.11.0 | 2.11.0 | No next tag | v2.11.0 | 2.11.0 |
-| UI | 0.4.0-beta.4 | 0.4.0-beta.2 | 0.4.0-beta.4 | v0.4.0-beta.4 | 0.4.0-beta.4 |
-| DS | Not available | Not published | No next tag | No release | Not tested |
+| AI.ALL | 1.2.0 | 1.2.0 | No next tag | v1.1.0 | 1.2.0 |
+| DS7 | 2.12.0 | 2.11.0 | 2.8.0 | v2.11.0 | 2.12.0 |
+| UI | 1.0.0 | 0.4.0-beta.4 | 0.4.0-beta.4 | v0.4.0 | 1.0.0 |
+| DS | 0.1.0-beta.0 | 0.1.0-beta.0 | 0.1.0-beta.0 | v0.1.0-beta.0 | 0.1.0-beta.0 |
 
 ## Release order
 
 1. Release AI.ALL first when another package changes its pack contract or registry data.
 2. Release UI before DS7 when DS7 changes its UI dependency range or Nuxt integration.
 3. Release DS7 after the versions it depends on are available. The dependency range must remain installable from the public registry.
-4. Release DS only after its package API, compatibility contract, and migration from existing DS7 behavior are verified.
+4. Keep DS on the npm `next` dist-tag; establish a stable compatibility contract only after consumer integration is verified.
 
 ## Shared repository conventions
 

@@ -1,58 +1,88 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/ai-all-ai/aiall/main/brand/ai-all.svg" width="220" alt="AI.ALL" />
+  <img src="https://raw.githubusercontent.com/ai-all-ai/aiall/main/brand/ai-all.svg" width="190" alt="AI.ALL" />
+  <p><img src="https://raw.githubusercontent.com/ai-all-ai/aiall/main/brand/aiall.svg" width="56" alt="" /></p>
+  <h1>AI.ALL</h1>
   <p><strong>One project instruction system for every AI agent.</strong><br />Portable rules, managed entrypoints, and independent product packs.</p>
   <p>
     <a href="https://www.npmjs.com/package/@ai.all/aiall"><img src="https://img.shields.io/npm/v/@ai.all/aiall?label=npm" alt="npm version" /></a>
-    <a href="https://img.shields.io/node/v/@ai.all/aiall"><img src="https://img.shields.io/node/v/@ai.all/aiall?label=Node.js" alt="Node.js version" /></a>
+    <a href="https://www.npmjs.com/package/@ai.all/aiall"><img src="https://img.shields.io/node/v/@ai.all/aiall?label=Node.js" alt="Node.js version" /></a>
     <a href="https://github.com/ai-all-ai/aiall/actions/workflows/ci.yml"><img src="https://github.com/ai-all-ai/aiall/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license" /></a>
   </p>
 </div>
 
 ```bash
-npx @ai.all/aiall init
+npx @ai.all/aiall init     # try it without installing; see Install for the project setup
 ```
 
 AI.ALL creates a project-wide `ALL.md` registry and minimal native entrypoints, which point each coding agent to common rules. It does **not** claim that every agent automatically expands Markdown links, discovers arbitrary skill directories, or obeys all instructions. Real agent loading must be smoke-tested per product and version.
 
-> This repository is the source of `@ai.all/aiall`. Publishing to npm is always manual; see [Release](#release).
+> This repository is the source of `@ai.all/aiall`. Pushing a release tag publishes it to npm; see [Release](#release).
 
-## Documentation
+## Documentation map
 
 | Start here for | Guide |
 | --- | --- |
-| Install and use the CLI | [Quick start](#quick-start) · [Commands](#commands) |
+| Install and use the CLI | [Install](#install) · [Quick start](#quick-start) · [Commands](#commands) |
 | Understand agent support | [Adapter notes](docs/COMPATIBILITY.md) · [Supported adapters](#supported-adapters-and-caveats) |
 | Understand packs and product boundaries | [Packs](#packs) · [Ecosystem](docs/ECOSYSTEM.md) · [Glossary](docs/GLOSSARY.md) |
 | Prepare a release or contribution | [Release process](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) |
 
-## Product ecosystem
+## AI.ALL ecosystem
 
 <!-- ecosystem:begin -->
 ### Product boundaries
 
-| Product | Responsibility | Release status |
-| --- | --- | --- |
-| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. | Published on npm `latest` |
-| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | Framework-independent web standards, architecture guidance, templates, and quality checks. | Published on npm `latest` |
-| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. | Pre-release on npm `next` |
-| [DS](https://github.com/ai-all-ai/ds) (`@ai.all/ds`, not published) | Planned production build and optimization engine; not yet published or supported as an installable package. | In development; not published |
+| Product | Version | Responsibility | Release status |
+| --- | --- | --- | --- |
+| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | 1.2.0 | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. | Published on npm `latest` |
+| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | 2.12.0 | Framework-independent web standards, architecture guidance, templates, and quality checks. | Release pending; npm `latest` is 2.11.0 |
+| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | 1.0.0 | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. | Release pending; npm `latest` is 0.4.0-beta.4 |
+| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | 0.1.0-beta.0 | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. | Pre-release on npm `next` |
 
 See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).
 <!-- ecosystem:end -->
 
-## Quick start
+## Install
 
-Run the commands in the root folder of your project. Nothing is installed permanently:
+<!-- install:begin -->
+Requires Node.js 18 or newer. Run the commands in the root folder of your project.
+
+**macOS** (Terminal):
 
 ```bash
-npx @ai.all/aiall init     # creates the files listed below; existing files are kept
-npx @ai.all/aiall check    # verifies managed files and links in ALL.md
+brew install node                     # once, only if Node.js is missing
+npm install --save-dev @ai.all/aiall
+npx aiall init
 ```
+
+**Windows** (PowerShell):
+
+```powershell
+winget install OpenJS.NodeJS.LTS      # once, only if Node.js is missing; then open a new window
+npm install --save-dev @ai.all/aiall
+npx aiall init
+```
+
+If PowerShell says that running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or type `npm.cmd` and `npx.cmd` instead of `npm` and `npx`.
+
+On macOS the `aiall` command is also available outside a project through Homebrew: `brew install ai-all-ai/tap/aiall`.
+<!-- install:end -->
+
+## Quick start
+
+After [Install](#install), run the commands in the root folder of your project:
+
+```bash
+npx aiall init     # creates the files listed below; existing files are kept
+npx aiall check    # verifies managed files and links in ALL.md
+```
+
+Without installing, use `npx @ai.all/aiall` in place of `npx aiall`; the generated files do not need the package afterwards.
 
 Then open `ALL.md` and add your project's own rules below the packs block. Commit the files (see [Git and team workflows](#git-and-team-workflows)).
 
-Requires Node.js 18 or newer. No third-party runtime dependencies.
+AI.ALL has no third-party runtime dependencies.
 
 To run from a source checkout instead, use `node ./bin/cli.js` in place of `npx @ai.all/aiall`, and pass `--path` with the project folder.
 
@@ -190,11 +220,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
-          node-version: 22
-      - run: npx --yes @ai.all/aiall@1.1.0 check
+          node-version: 24
+      - run: npx --yes @ai.all/aiall@1.2.0 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.
@@ -218,23 +248,11 @@ Vendor documentation is linked in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)
 ## Release
 
 ```bash
-npm test
-npm run check
-npm pack --dry-run
+npm run verify                  # format check, syntax and ecosystem checks, tests, npm pack --dry-run
 bash scripts/release-check.sh   # clean tree, unused tag, CHANGELOG section, unused npm version
-node bin/cli.js --version
 ```
 
-For a new release, review the code, increment `package.json`, and verify the npm version is unused:
-
-```bash
-npm whoami
-npm view @ai.all/aiall versions --json
-npm publish --dry-run
-npm publish --access public
-```
-
-Never republish an existing version. npm authentication/passkey approval is required; npm publishing remains manual. After the npm version is published and verified, push the matching tag. The Homebrew formula in [ai-all-ai/homebrew-tap](https://github.com/ai-all-ai/homebrew-tap) follows npm `latest` and is updated by a pull request within six hours. See [docs/RELEASE.md](docs/RELEASE.md) for the full release sequence.
+Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, the workflow shared by all AI.ALL packages: it checks the tag against `package.json` and `CHANGELOG.md`, runs `npm run verify`, publishes to npm with provenance through trusted publishing (environment `npm`; final versions go to `latest`, `-beta.N` pre-releases to `next`), then creates the GitHub Release from the matching `CHANGELOG.md` section and, for final versions, asks `ai-all-ai/homebrew-tap` to update the formula. **Pushing a tag publishes the package**, so push it only when the release is approved. The Homebrew formula in [ai-all-ai/homebrew-tap](https://github.com/ai-all-ai/homebrew-tap) follows npm `latest`. Never republish an existing version. See [docs/RELEASE.md](docs/RELEASE.md) for the full release sequence.
 
 ## Contributing and security
 

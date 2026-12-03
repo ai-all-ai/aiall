@@ -17,7 +17,9 @@ npm run ecosystem:check
 npm pack --dry-run  # the files that would be published
 ```
 
-Requires Node.js 18 or newer. The package has no runtime dependencies.
+The supported Node.js range is `engines.node` in `package.json`. The package has no runtime dependencies.
+
+CI runs formatting, checks and the packed CLI smoke test on Node 18, 20, 22 and 24 on Linux, plus Node 22 on Windows, for `main` and stable `v*` tags. Run the workflow manually to include the optional macOS Node 22 check (`.github/workflows/ci.yml`).
 
 ## Rules
 
@@ -38,4 +40,4 @@ Requires Node.js 18 or newer. The package has no runtime dependencies.
 - One concern per commit. Subject in the imperative mood, under 72 characters. The body explains why.
 - Commits use Igor Orlov as the author and contain no attribution trailers, including `Co-authored-by`, `Signed-off-by`, session/tool attribution, or `Generated with` lines.
 - The pull request says what changed, why, and how it was checked.
-- Release commits and npm publishing are done by the maintainer; see [docs/RELEASE.md](docs/RELEASE.md).
+- Release commits and release tags (which publish to npm) are done by the maintainer; see [docs/RELEASE.md](docs/RELEASE.md).
