@@ -4,6 +4,9 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Changed
+- The shared release workflow is now `.github/workflows/publish.yml`, matching the npm trusted publisher setting.
+
 ## [1.3.0] — 2026-12-03
 
 ### Changed
