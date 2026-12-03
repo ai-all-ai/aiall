@@ -9,7 +9,7 @@ name: Release
 #    Final versions go to the npm `latest` dist-tag, pre-releases to `next`. A version already on npm is skipped, and a
 #    re-run that hits a transparency-log 409 succeeds when the version is already on npm.
 #    Set up once per package on npmjs.com: package settings, Trusted publisher, this repository, workflow
-#    release.yml, environment npm. The `npm` environment can require an approval, so nothing ships without a click.
+#    publish.yml, environment npm. The `npm` environment can require an approval, so nothing ships without a click.
 # 2. release: creates or updates the GitHub Release with the CHANGELOG.md section as notes; pre-release tags are
 #    marked as pre-releases.
 # 3. homebrew: final versions only, asks ai-all-ai/homebrew-tap to update the formula named after this repository.

@@ -15,7 +15,7 @@ const productDirs = new Map([
   ['ui', path.resolve(root, '../ui')],
   ['ds', path.resolve(root, '../ds')],
 ]);
-const releaseWorkflow = '.github/workflows/release.yml';
+const releaseWorkflow = '.github/workflows/publish.yml';
 const assets = ['ai-all.svg', 'aiall.svg', 'ds.svg', 'ds7.svg', 'ui.svg'];
 
 function assert(condition, message) {
