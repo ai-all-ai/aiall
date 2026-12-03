@@ -13,8 +13,10 @@ const productDirs = new Map([
   ['aiall', root],
   ['ds7', path.resolve(root, '../ds7')],
   ['ui', path.resolve(root, '../ui')],
+  ['ds', path.resolve(root, '../ds')],
 ]);
-const assets = ['ai-all.svg', 'aiall.svg', 'ds7.svg', 'ui.svg'];
+const releaseWorkflow = '.github/workflows/release.yml';
+const assets = ['ai-all.svg', 'aiall.svg', 'ds.svg', 'ds7.svg', 'ui.svg'];
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -22,35 +24,60 @@ function assert(condition, message) {
 
 function link(product) {
   const repo = `https://github.com/${registry.brand.githubOrganization}/${product.githubRepository}`;
-  if (product.status === 'in-development')
+  if (!product.releaseChannel)
     return `[${product.name}](${repo}) (\`${product.package}\`, not published)`;
   return `[${product.name}](${repo}) ([\`${product.package}\`](https://www.npmjs.com/package/${product.package}))`;
 }
 
 function releaseStatus(product) {
-  if (product.status === 'in-development') return 'In development; not published';
-  return product.status === 'prerelease'
-    ? 'Pre-release on npm `next`'
-    : 'Published on npm `latest`';
+  if (!product.releaseChannel) {
+    return product.status === 'prerelease'
+      ? 'Pre-release candidate; not yet published'
+      : 'In development; not published';
+  }
+  const channel = product.status === 'prerelease' ? 'next' : 'latest';
+  const published = channel === 'next' ? product.versions.npmNext : product.versions.npmLatest;
+  if (published !== product.versions.local) {
+    return `Release pending; npm \`${channel}\` is ${published ?? 'not published'}`;
+  }
+  return channel === 'next' ? 'Pre-release on npm `next`' : 'Published on npm `latest`';
+}
+
+function productRows() {
+  return registry.products
+    .map(
+      (product) =>
+        `| ${link(product)} | ${product.versions.local} | ${product.summary} | ${releaseStatus(product)} |`,
+    )
+    .join('\n');
+}
+
+const productHeader = `| Product | Version | Responsibility | Release status |
+| --- | --- | --- | --- |`;
+
+function versionTable() {
+  const rows = registry.products
+    .map(
+      (product) =>
+        `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${product.versions.npmLatest ?? 'Not published'} | ${product.versions.npmNext ?? 'No next tag'} | ${product.versions.githubLatestRelease ?? 'No release'} | ${product.versions.tested ?? 'Not tested'} |`,
+    )
+    .join('\n');
+  return `| Product | Release version | npm \`latest\` | npm \`next\` | Latest GitHub release | Tested version |
+| --- | --- | --- | --- | --- | --- |
+${rows}`;
 }
 
 function readmeSection() {
-  const rows = registry.products
-    .map((product) => `| ${link(product)} | ${product.summary} | ${releaseStatus(product)} |`)
-    .join('\n');
   return `### Product boundaries
 
-| Product | Responsibility | Release status |
-| --- | --- | --- |
-${rows}
+${productHeader}
+${productRows()}
 
 See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).`;
 }
 
 function ecosystemDocument(id = 'aiall') {
-  const products = registry.products
-    .map((product) => `| ${link(product)} | ${product.summary} | ${releaseStatus(product)} |`)
-    .join('\n');
+  const products = `${productHeader}\n${productRows()}`;
   if (id !== 'aiall') {
     const product = registry.products.find((entry) => entry.id === id);
     const dependencies = product.dependencies.length
@@ -70,9 +97,13 @@ This generated summary describes current package boundaries. The AI.ALL guide is
 
 ## Products
 
-| Product | Responsibility | Release status |
-| --- | --- | --- |
 ${products}
+
+## Versions
+
+Release versions come from the checked-out manifests; npm and GitHub values are the snapshot dated above.
+
+${versionTable()}
 
 ## ${product.name} ownership
 
@@ -99,12 +130,6 @@ Refresh this summary from the canonical AI.ALL repository with \`npm run ecosyst
       return `### ${product.name}\n\n${entries}`;
     })
     .join('\n\n');
-  const versions = registry.products
-    .map(
-      (product) =>
-        `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${product.versions.npmLatest ?? 'Not published'} | ${product.versions.npmNext ?? 'No next tag'} | ${product.versions.githubLatestRelease ?? 'No release'} | ${product.versions.tested ?? 'Not tested'} |`,
-    )
-    .join('\n');
   const notes = registry.integrationNotes.map((note) => `- ${note}`).join('\n');
   return `# AI.ALL ecosystem
 
@@ -118,8 +143,6 @@ This file is generated from the AI.ALL product registry. Package names and repos
 
 ## Product boundaries
 
-| Product | Responsibility | Release status |
-| --- | --- | --- |
 ${products}
 
 ## Dependency boundaries
@@ -137,22 +160,20 @@ ${notes}
 | UI alone | Vue components and styles without AI.ALL or DS7. |
 | AI.ALL + UI | Optional UI pack and synchronization when AI.ALL is present. |
 | DS7 + UI | Current Nuxt scaffold and Brandbook integration. DS7 depends on UI for this supported workflow. |
-| DS | Planned production optimization engine; not installable or covered by a compatibility promise. |
+| DS | Tested beta on npm \`next\` (CLI, Node API, Nuxt module); no stable compatibility promise. |
 
 ## Version sources
 
-The version columns are a dated snapshot, not inferred from package ranges. Local versions come from the checked-out manifests; npm values come from the registry dist-tags; GitHub values come from the latest public release; tested versions refer to the package version used by the recorded verification. Refresh the snapshot deliberately before a release.
+The version columns are a dated snapshot, not inferred from package ranges. Release versions come from the checked-out manifests and are the versions each product is releasing; npm values come from the registry dist-tags; GitHub values come from the latest public release; tested versions refer to the package version used by the recorded verification. Refresh the snapshot deliberately before a release.
 
-| Product | Local manifest | npm \`latest\` | npm \`next\` | Latest GitHub release | Tested version |
-| --- | --- | --- | --- | --- | --- |
-${versions}
+${versionTable()}
 
 ## Release order
 
 1. Release AI.ALL first when another package changes its pack contract or registry data.
 2. Release UI before DS7 when DS7 changes its UI dependency range or Nuxt integration.
 3. Release DS7 after the versions it depends on are available. The dependency range must remain installable from the public registry.
-4. Release DS only after its package API, compatibility contract, and migration from existing DS7 behavior are verified.
+4. Keep DS on the npm \`next\` dist-tag; establish a stable compatibility contract only after consumer integration is verified.
 
 ## Shared repository conventions
 
@@ -175,15 +196,53 @@ function templateDocument() {
   return `${start}\n${ecosystemDocument('aiall')}\n${end}\n`;
 }
 
-function replaceBlock(text, content, file) {
-  const first = text.indexOf(start);
-  const last = text.indexOf(end);
-  assert(first >= 0 && last > first, `${file} must contain the ecosystem markers`);
+function replaceBlock(text, content, file, name = 'ecosystem') {
+  const open = `<!-- ${name}:begin -->`;
+  const close = `<!-- ${name}:end -->`;
+  const first = text.indexOf(open);
+  const last = text.indexOf(close);
+  assert(first >= 0 && last > first, `${file} must contain the ${name} markers`);
   assert(
-    text.indexOf(start, first + start.length) === -1 && text.indexOf(end, last + end.length) === -1,
-    `${file} must contain exactly one ecosystem marker pair`,
+    text.indexOf(open, first + open.length) === -1 &&
+      text.indexOf(close, last + close.length) === -1,
+    `${file} must contain exactly one ${name} marker pair`,
   );
-  return `${text.slice(0, first + start.length)}\n${content}\n${text.slice(last)}`;
+  return `${text.slice(0, first + open.length)}\n${content}\n${text.slice(last)}`;
+}
+
+function nodeRequirement(manifest) {
+  const match = /^>=\s*(\d+)(?:\.(\d+))?/.exec(manifest.engines?.node ?? '');
+  assert(match, `${manifest.name}: engines.node must be a ">=" range`);
+  return match[2] && match[2] !== '0' ? `${match[1]}.${match[2]}` : match[1];
+}
+
+function installSection(product, manifest) {
+  const { install } = product;
+  const spec = install.distTag ? `${product.package}@${install.distTag}` : product.package;
+  const add = `npm install ${install.dev ? '--save-dev ' : ''}${spec}`;
+  const width = Math.max(add.length, install.start.length, 'brew install node'.length) + 2;
+  const line = (command, comment) => (comment ? `${command.padEnd(width)}# ${comment}` : command);
+  return `Requires Node.js ${nodeRequirement(manifest)} or newer. Run the commands in the root folder of your project.
+
+**macOS** (Terminal):
+
+\`\`\`bash
+${line('brew install node', 'once, only if Node.js is missing')}
+${add}
+${install.start}
+\`\`\`
+
+**Windows** (PowerShell):
+
+\`\`\`powershell
+${line('winget install OpenJS.NodeJS.LTS', 'once, only if Node.js is missing; then open a new window')}
+${add}
+${install.start}
+\`\`\`
+
+If PowerShell says that running scripts is disabled, run \`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned\` once, or type \`npm.cmd\` and \`npx.cmd\` instead of \`npm\` and \`npx\`.
+
+On macOS the \`${install.bin}\` command is also available outside a project through Homebrew: \`brew install ai-all-ai/tap/${product.githubRepository}\`.`;
 }
 
 const normalize = (s) => (typeof s === 'string' ? s.replace(/\r\n/g, '\n') : s);
@@ -237,9 +296,20 @@ function syncTarget(id, dir) {
   }
 
   const readme = normalize(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'));
-  const readmeContent = replaceBlock(readme, readmeSection(), `${id}/README.md`);
+  const withEcosystem = replaceBlock(readme, readmeSection(), `${id}/README.md`);
+  const readmeContent = replaceBlock(
+    withEcosystem,
+    installSection(product, manifest),
+    `${id}/README.md`,
+    'install',
+  );
   writeOrCheck(path.join(dir, 'README.md'), readmeContent);
   writeOrCheck(path.join(dir, 'docs/ECOSYSTEM.md'), ecosystemDocument(id));
+  if (id !== 'aiall')
+    writeOrCheck(
+      path.join(dir, releaseWorkflow),
+      fs.readFileSync(path.join(root, releaseWorkflow), 'utf8'),
+    );
   for (const asset of assets) {
     const source = path.join(root, 'brand', asset);
     const target = path.join(dir, 'brand', asset);

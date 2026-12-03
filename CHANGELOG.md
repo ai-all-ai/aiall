@@ -4,6 +4,19 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-03
+
+### Added
+- Register DS as a tested beta package published on npm `next`.
+- Synchronize the DS brand asset and render unpublished prerelease candidates distinctly from npm releases.
+
+### Changed
+- One release workflow for every AI.ALL package, generated into each repository: verify, publish to npm with provenance (`latest` for final versions, `next` for pre-releases), then the GitHub Release and the Homebrew formula. AI.ALL now publishes to npm from its release tag as well, through the new `npm run verify` script.
+- A generated install block in every package README with macOS (Terminal) and Windows (PowerShell) commands.
+- Mark a product as "Release pending" in the generated tables until its version reaches npm.
+- Show each product's release version in the generated README tables and add the version table to every package's `docs/ECOSYSTEM.md`.
+- Treat beta package repositories as active prerelease products instead of planned work, while keeping unpublished versions separate from npm releases.
+
 ## [1.1.0] — 2026-12-02
 
 ### Added
@@ -43,3 +56,9 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 - `sync` replaces only the packs block in `ALL.md`; your text is kept.
 - The `ALL.md` template no longer has a routing table; sections are renumbered.
 - Package metadata: public npm access, homepage and bug tracker.
+
+[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ai-all-ai/aiall/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/ai-all-ai/aiall/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/ai-all-ai/aiall/compare/v0.3.0...v1.0.0
+[0.3.0]: https://github.com/ai-all-ai/aiall/releases/tag/v0.3.0

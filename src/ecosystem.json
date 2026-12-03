@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-02",
+  "checkedOn": "2026-12-03",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -23,11 +23,17 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.1.0",
-        "npmLatest": "1.1.0",
+        "local": "1.2.0",
+        "npmLatest": "1.2.0",
         "npmNext": null,
         "githubLatestRelease": "v1.1.0",
-        "tested": "1.1.0"
+        "tested": "1.2.0"
+      },
+      "install": {
+        "bin": "aiall",
+        "dev": true,
+        "distTag": null,
+        "start": "npx aiall init"
       }
     },
     {
@@ -41,7 +47,7 @@
       "responsibilities": [
         "Owns engineering standards, source validation, QA guidance, and reference profiles.",
         "Its current initializer and reference project target Nuxt 4 and Vue 3.",
-        "Validates current build output; it is not the planned production optimization engine."
+        "Validates build output; production post-processing belongs to the separate experimental DS package."
       ],
       "dependencies": [
         {
@@ -54,11 +60,17 @@
         }
       ],
       "versions": {
-        "local": "2.11.0",
+        "local": "2.12.0",
         "npmLatest": "2.11.0",
-        "npmNext": null,
+        "npmNext": "2.8.0",
         "githubLatestRelease": "v2.11.0",
-        "tested": "2.11.0"
+        "tested": "2.12.0"
+      },
+      "install": {
+        "bin": "ds7",
+        "dev": true,
+        "distTag": null,
+        "start": "npx ds7"
       }
     },
     {
@@ -66,8 +78,8 @@
       "name": "UI",
       "package": "@ai.all/ui",
       "githubRepository": "ui",
-      "status": "prerelease",
-      "releaseChannel": "next",
+      "status": "published",
+      "releaseChannel": "latest",
       "summary": "Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine.",
       "responsibilities": [
         "Owns UI components, token foundations, Nuxt integration, Brandbook, and development overlays.",
@@ -89,11 +101,17 @@
         }
       ],
       "versions": {
-        "local": "0.4.0-beta.4",
-        "npmLatest": "0.4.0-beta.2",
+        "local": "1.0.0",
+        "npmLatest": "0.4.0-beta.4",
         "npmNext": "0.4.0-beta.4",
-        "githubLatestRelease": "v0.4.0-beta.4",
-        "tested": "0.4.0-beta.4"
+        "githubLatestRelease": "v0.4.0",
+        "tested": "1.0.0"
+      },
+      "install": {
+        "bin": "ui",
+        "dev": false,
+        "distTag": null,
+        "start": "npx ui init"
       }
     },
     {
@@ -101,20 +119,27 @@
       "name": "DS",
       "package": "@ai.all/ds",
       "githubRepository": "ds",
-      "status": "in-development",
-      "releaseChannel": null,
-      "summary": "Planned production build and optimization engine; not yet published or supported as an installable package.",
+      "status": "prerelease",
+      "releaseChannel": "next",
+      "summary": "Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module.",
       "responsibilities": [
-        "Target owner for production CSS and asset optimization capabilities.",
-        "No published npm package, stable API, or supported exports are available."
+        "Owns static-output post-processing and build-size analysis; framework-specific generators remain responsible for rendering and bundling.",
+        "Its working beta package wraps existing generator commands, optionally optimizes prerendered HTML and document-used CSS, and writes compression sidecars.",
+        "0.1.0-beta.0 is published on npm `next` (`npm i -D @ai.all/ds@next`); its API remains experimental."
       ],
       "dependencies": [],
       "versions": {
-        "local": null,
-        "npmLatest": null,
-        "npmNext": null,
-        "githubLatestRelease": null,
-        "tested": null
+        "local": "0.1.0-beta.0",
+        "npmLatest": "0.1.0-beta.0",
+        "npmNext": "0.1.0-beta.0",
+        "githubLatestRelease": "v0.1.0-beta.0",
+        "tested": "0.1.0-beta.0"
+      },
+      "install": {
+        "bin": "ds",
+        "dev": true,
+        "distTag": "next",
+        "start": "npx ds init"
       }
     }
   ],
@@ -123,6 +148,6 @@
     "DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.",
     "UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.",
     "DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.",
-    "DS is a future production optimization engine. Do not describe it as a CSS-only package or imply that it is available today."
+    "DS 0.1.0-beta.0 is a tested beta on npm `next`. DS7 and UI can consume it through its Node API or Nuxt module; its API remains experimental."
   ]
 }
