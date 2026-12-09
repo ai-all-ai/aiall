@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-03",
+  "checkedOn": "2026-12-09",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -57,8 +57,8 @@
         }
       ],
       "versions": {
-        "local": "2.14.0",
-        "tested": "2.14.0"
+        "local": "2.15.0",
+        "tested": "2.15.0"
       },
       "install": {
         "bin": "ds7",
@@ -110,23 +110,23 @@
       "name": "DS",
       "package": "@ai.all/ds",
       "githubRepository": "ds",
-      "status": "prerelease",
-      "releaseChannel": "next",
+      "status": "published",
+      "releaseChannel": "latest",
       "summary": "Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module.",
       "responsibilities": [
         "Owns static-output post-processing and build-size analysis; framework-specific generators remain responsible for rendering and bundling.",
-        "Its working beta package wraps existing generator commands, optionally optimizes prerendered HTML and document-used CSS, and writes compression sidecars.",
-        "The beta is published on npm `next` (`npm i -D @ai.all/ds@next`); its API remains experimental."
+        "Wraps existing generator commands, optionally optimizes prerendered HTML and document-used CSS, and writes compression sidecars.",
+        "Published on npm (`npm i -D @ai.all/ds`)."
       ],
       "dependencies": [],
       "versions": {
-        "local": "0.2.0-beta.0",
-        "tested": "0.2.0-beta.0"
+        "local": "1.0.0",
+        "tested": "1.0.0"
       },
       "install": {
         "bin": "ds",
         "dev": true,
-        "distTag": "next",
+        "distTag": null,
         "start": "npx ds init"
       }
     }
@@ -136,6 +136,6 @@
     "DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.",
     "UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.",
     "DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.",
-    "DS is a tested beta on npm `next`. DS7 and UI can consume it through its Node API or Nuxt module; its API remains experimental."
+    "DS is published on npm (`@ai.all/ds`). DS7 and UI can consume it through its CLI, Node API or Nuxt module."
   ]
 }
