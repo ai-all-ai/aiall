@@ -199,8 +199,6 @@ npx @ai.all/ds7
 
 DS7 runs `aiall init` itself and adds the `ds7` pack. Install order does not matter. UI remains an independent package and can add its own optional pack.
 
-> Packs were added in version 0.3.0.
-
 ## Managing permanent instructions
 
 `ALL.md` is the primary read/route entrypoint, not a giant concatenation of all project docs. The template contains core rules, a task-routing table, a skills table and governance directions.

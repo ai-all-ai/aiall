@@ -4,7 +4,13 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-09
+
+### Added
+- `ecosystem:sync` takes each product's release version from the package.json of the repository next to AI.ALL, so the registry never needs a hand-typed local version.
+
 ### Changed
+- The registry lists DS 0.2.0-beta.0, DS7 2.14.0 and UI 1.1.1 as tested versions; the DS description no longer names a version.
 - The shared release workflow is now `.github/workflows/publish.yml`, matching the npm trusted publisher setting.
 
 ## [1.3.0] — 2026-12-03
