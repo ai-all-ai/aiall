@@ -324,7 +324,30 @@ function syncTarget(id, dir) {
   return true;
 }
 
+// `versions.local` always mirrors the package.json of the repository next to this one,
+// so a release never needs a hand-typed version here. `tested` stays a deliberate edit.
+function refreshLocalVersions() {
+  if (check) return;
+  let changed = false;
+  for (const [id, dir] of productDirs) {
+    const manifestPath = path.join(dir, 'package.json');
+    if (!fs.existsSync(manifestPath)) continue;
+    const { version } = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const product = registry.products.find((entry) => entry.id === id);
+    if (product.versions.local !== version) {
+      product.versions.local = version;
+      changed = true;
+    }
+  }
+  if (changed)
+    fs.writeFileSync(
+      path.join(root, 'src/ecosystem.json'),
+      `${JSON.stringify(registry, null, 2)}\n`,
+    );
+}
+
 function main() {
+  refreshLocalVersions();
   const template = templateDocument();
   writeOrCheck(path.join(root, 'templates/ecosystem.md'), template);
 

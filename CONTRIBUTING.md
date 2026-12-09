@@ -31,7 +31,7 @@ CI runs formatting, checks and the packed CLI smoke test on Node 18, 20, 22 and 
 
 ## Code style
 
-- JavaScript, JSON and YAML are formatted with Prettier 3.10.1 using the shared `.prettierrc.json`. Run `npm run format`, then `npm run format:check` before committing. CI checks it.
+- JavaScript, JSON and YAML are formatted with the Prettier version pinned in the `format` scripts of `package.json`, using the shared `.prettierrc.json`. Run `npm run format`, then `npm run format:check` before committing. CI checks it.
 - Editor settings (indentation, line endings, final newline) come from `.editorconfig`.
 - Markdown, shell scripts and Ruby files are not formatted by Prettier; keep them consistent with the files around them.
 
