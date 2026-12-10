@@ -36,8 +36,10 @@ function badges(product) {
   const npm = `https://www.npmjs.com/package/${product.package}`;
   const repo = `https://github.com/${org}/${product.githubRepository}`;
   return {
-    latest: `[![npm latest](${shields}/npm/v/${product.package}?label=latest)](${npm})`,
-    next: `[![npm next](${shields}/npm/v/${product.package}/next?label=next)](${npm}?activeTab=versions)`,
+    latest:
+      product.releaseChannel === 'latest'
+        ? `[![npm latest](${shields}/npm/v/${product.package}?label=latest)](${npm})`
+        : '',
     release: `[![GitHub release](${shields}/github/v/release/${org}/${product.githubRepository}?include_prereleases&label=release)](${repo}/releases)`,
   };
 }
@@ -46,23 +48,23 @@ function productRows() {
   return registry.products
     .map((product) => {
       const badge = badges(product);
-      return `| ${link(product)} | ${badge.latest} | ${badge.next} | ${badge.release} | ${product.summary} |`;
+      return `| ${link(product)} | ${badge.latest} | ${badge.release} | ${product.summary} |`;
     })
     .join('\n');
 }
 
-const productHeader = `| Product | npm \`latest\` | npm \`next\` | GitHub release | Responsibility |
-| --- | --- | --- | --- | --- |`;
+const productHeader = `| Product | npm \`latest\` | GitHub release | Responsibility |
+| --- | --- | --- | --- |`;
 
 function versionTable() {
   const rows = registry.products
     .map((product) => {
       const badge = badges(product);
-      return `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${badge.latest} | ${badge.next} | ${badge.release} | ${product.versions.tested ?? 'Not tested'} |`;
+      return `| ${product.name} | ${product.versions.local ?? 'Not available'} | ${badge.latest} | ${badge.release} | ${product.versions.tested ?? 'Not tested'} |`;
     })
     .join('\n');
-  return `| Product | Release version | npm \`latest\` | npm \`next\` | Latest GitHub release | Tested version |
-| --- | --- | --- | --- | --- | --- |
+  return `| Product | Release version | npm \`latest\` | Latest GitHub release | Tested version |
+| --- | --- | --- | --- | --- |
 ${rows}`;
 }
 

@@ -4,6 +4,12 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-10
+
+### Changed
+
+- Remove npm `next`-channel badges from ecosystem documentation and its source template.
+
 ## [1.4.0] — 2026-12-09
 
 ### Added
@@ -75,7 +81,9 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 - The `ALL.md` template no longer has a routing table; sections are renumbered.
 - Package metadata: public npm access, homepage and bug tracker.
 
-[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/ai-all-ai/aiall/compare/v1.4.0...v1.4.1
+[1.4.0]: https://github.com/ai-all-ai/aiall/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ai-all-ai/aiall/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/ai-all-ai/aiall/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ai-all-ai/aiall/compare/v1.0.0...v1.1.0
