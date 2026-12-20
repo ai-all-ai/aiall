@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-09",
+  "checkedOn": "2026-12-20",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -44,7 +44,7 @@
       "responsibilities": [
         "Owns engineering standards, source validation, QA guidance, and reference profiles.",
         "Its current initializer and reference project target Nuxt 4 and Vue 3.",
-        "Validates build output; production post-processing belongs to the separate experimental DS package."
+        "Validates build output; production post-processing belongs to the separate DS package."
       ],
       "dependencies": [
         {
@@ -57,8 +57,8 @@
         }
       ],
       "versions": {
-        "local": "2.16.0",
-        "tested": "2.15.0"
+        "local": "2.17.0",
+        "tested": "2.16.0"
       },
       "install": {
         "bin": "ds7",
