@@ -14,10 +14,10 @@
 Run this once for each release, in an empty folder, with the tarball of the new version and the previous published version:
 
 1. `npm pack @ai.all/aiall@PREVIOUS` (the last published release) and create a project with it: `npx aiall init --path project`.
-2. Install the new tarball into the same project and run `aiall check --path project`. It must pass before any `sync`.
+2. Install the new tarball into the same project and run `aiall check --path project`. It must pass before any `sync`; a warning about an older `.ai/ecosystem.md` is expected.
 3. Run `aiall sync --path project` and check again. Text you wrote outside the packs block must be unchanged.
 4. If the release changes a command, flag or file format, the change must be a major version, or it must keep the old behaviour.
 
-Homebrew needs no step from this repository. The tap repository `ai-all-ai/homebrew-tap` checks the npm `latest` version every six hours and opens a pull request that updates its formula. Review and merge that pull request after its checks pass.
+Homebrew needs no step from this repository. The release workflow notifies `ai-all-ai/homebrew-tap` when the secret `TAP_DISPATCH_TOKEN` is set; the tap also checks the npm `latest` version every six hours. Either way it opens a pull request that updates its formula. Review and merge that pull request after its checks pass.
 
 The release workflow is generated from this repository into DS7, UI and DS by `npm run ecosystem:sync`; edit it here only.

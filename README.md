@@ -35,10 +35,10 @@ AI.ALL creates a project-wide `ALL.md` registry and minimal native entrypoints, 
 
 | Product | npm `latest` | GitHub release | Responsibility |
 | --- | --- | --- | --- |
-| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/aiall?label=latest)](https://www.npmjs.com/package/@ai.all/aiall) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/aiall?include_prereleases&label=release)](https://github.com/ai-all-ai/aiall/releases) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. |
-| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?include_prereleases&label=release)](https://github.com/ai-all-ai/ds7/releases) | Framework-independent web standards, architecture guidance, templates, and quality checks. |
-| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?include_prereleases&label=release)](https://github.com/ai-all-ai/ui/releases) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. |
-| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?include_prereleases&label=release)](https://github.com/ai-all-ai/ds/releases) | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. |
+| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/aiall?label=latest)](https://www.npmjs.com/package/@ai.all/aiall) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/aiall?label=release)](https://github.com/ai-all-ai/aiall/releases) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. |
+| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?label=release)](https://github.com/ai-all-ai/ds7/releases) | Framework-independent web standards, architecture guidance, templates, and quality checks. |
+| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?label=release)](https://github.com/ai-all-ai/ui/releases) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. |
+| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?label=release)](https://github.com/ai-all-ai/ds/releases) | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. |
 
 See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).
 <!-- ecosystem:end -->
@@ -125,7 +125,9 @@ Default native adapters for a new project: `codex`, `claude`, `gemini`. Optional
 - `.ai/aiall.json` is validated before use. Invalid JSON, unsupported schema versions, malformed agent lists and unknown names are errors.
 - Writes are preflighted; newly created files are rolled back if a later write fails. The configuration is replaced atomically. Concurrent external edits cannot be fully locked by a local CLI.
 - `--dry-run` previews file creations and configuration changes without writes.
-- `check` returns nonzero when required files are missing, managed entrypoints drift or file links in `ALL.md` break.
+- `check` returns nonzero when required files are missing, managed files were edited or file links in `ALL.md` break. An `.ai/ecosystem.md` written by another AI.ALL release is only a warning; `sync` refreshes it.
+- Files checked out with Windows line endings (CRLF) pass `check`, and `sync` keeps the line endings of the file.
+- `--check` works only with `upgrade`. Other commands reject it instead of writing files.
 - `--json` returns one JSON object with `ok`, `command`, `code`, `errors`, `warnings`, `results`, and `issues`; diagnostics go to stdout as JSON without human-readable messages.
 - For `detect`, `results` is the per-agent evidence list. For `doctor`, it contains both `files` (the check results) and `detected` (that evidence list).
 - Custom entrypoints that do not contain AI.ALL's generated marker result in **warnings**, not destructive repairs; verify actual native loading in the IDE.
@@ -181,15 +183,15 @@ These custom docs and skills are **not generated by default**. The developer or 
 
 ## Packs
 
-A **pack** is a named set of agent directives. AI.ALL ships the `aiall-core` pack. Other packs are normal npm packages. `@ai.all/ds7` is the recommended engineering standard for web projects.
+A **pack** is a named set of agent directives. AI.ALL ships the `aiall-core` pack. Other packs are npm packages with an `aiall-pack.json` file, or a project-relative `.json` file such as the one DS7 writes. `@ai.all/ds7` is the recommended engineering standard for web projects.
 
 The project stores only the list of enabled packs, never their text:
 
 ```json
-{ "packs": ["aiall-core", "ds7"] }
+{ "packs": ["aiall-core", "ds7/aiall-pack.json"] }
 ```
 
-`sync` renders the managed directive section of `ALL.md` from the enabled packs. Text you write outside that section is kept. To update a pack, run `npm i -D <pack>@latest` and then `npx @ai.all/aiall sync`. The project state does not change, so no version is recorded in the project.
+`sync` renders the managed directive section of `ALL.md` from the enabled packs. Text you write outside that section is kept. To update a pack, run `npm i -D <pack>@latest` and then `npx aiall sync`; for DS7, run `npx ds7 update` in between. The project state does not change, so no version is recorded in the project.
 
 **Recommended for web projects:** install DS7 as well.
 
@@ -219,10 +221,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes @ai.all/aiall@1.2.0 check
+      - run: npx --yes @ai.all/aiall@1.5.0 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.

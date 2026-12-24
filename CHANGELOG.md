@@ -4,6 +4,27 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-24
+
+### Added
+- `templates/review.md`: review check for dark patterns, pre-ticked consent/marketing boxes, fake urgency or unsourced reviews/claims, third-party scripts before consent, and unlabelled AI-generated content (`EXT-006`).
+- `templates/security.md`: rules against loading third-party tracking scripts before consent, preserving rights/C2PA metadata, and treating untrusted SVGs as active content.
+- The ecosystem check fails when a package depends on another AI.ALL package that its registry entry does not list.
+- Dependabot updates for the GitHub Actions used by the workflows.
+
+### Changed
+- `check` reports an `.ai/ecosystem.md` written by another AI.ALL release as a warning instead of an error, so upgrading AI.ALL no longer breaks `check` in existing projects. A hand-edited block is still an error.
+- `--check` is rejected by every command except `upgrade`. Before, `sync --check` ignored it and wrote files.
+- `upgrade --check` prints the update command for project, Homebrew and global installs.
+- GitHub release badges in the ecosystem documentation show stable releases only.
+- The registry lists DS as a stable 1.x package and as a dependency of DS7.
+
+### Fixed
+- `check` no longer fails on files checked out with Windows line endings (CRLF), and `sync` keeps the line endings of the file.
+- The shared release workflow stops when `npm publish` fails. Before, the failure was hidden and the GitHub Release was still created.
+- The Packs link in the generated `.ai/GOVERNANCE.md` opens the AI.ALL documentation instead of a missing section of the project README.
+- README examples use the current pack reference for DS7, the current AI.ALL version and `actions/setup-node` v7.
+
 ## [1.4.1] — 2026-12-10
 
 ### Changed
