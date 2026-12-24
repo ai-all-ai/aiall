@@ -40,7 +40,7 @@ function badges(product) {
       product.releaseChannel === 'latest'
         ? `[![npm latest](${shields}/npm/v/${product.package}?label=latest)](${npm})`
         : '',
-    release: `[![GitHub release](${shields}/github/v/release/${org}/${product.githubRepository}?include_prereleases&label=release)](${repo}/releases)`,
+    release: `[![GitHub release](${shields}/github/v/release/${org}/${product.githubRepository}?label=release)](${repo}/releases)`,
   };
 }
 
@@ -161,7 +161,8 @@ ${notes}
 | UI alone | Vue components and styles without AI.ALL or DS7. |
 | AI.ALL + UI | Optional UI pack and synchronization when AI.ALL is present. |
 | DS7 + UI | Current Nuxt scaffold and Brandbook integration. DS7 depends on UI for this supported workflow. |
-| DS | Tested beta on npm \`next\` (CLI, Node API, Nuxt module); no stable compatibility promise. |
+| DS alone | Stable 1.x CLI, Node API and Nuxt module for any static generator, without AI.ALL, DS7 or UI. |
+| DS7 + DS | \`ds7 build\` and \`ds7 ds\` run the DS commands; a project's own DS version takes precedence. |
 
 ## Version sources
 
@@ -174,7 +175,7 @@ ${versionTable()}
 1. Release AI.ALL first when another package changes its pack contract or registry data.
 2. Release UI before DS7 when DS7 changes its UI dependency range or Nuxt integration.
 3. Release DS7 after the versions it depends on are available. The dependency range must remain installable from the public registry.
-4. Keep DS on the npm \`next\` dist-tag; establish a stable compatibility contract only after consumer integration is verified.
+4. Release DS before DS7 when DS7 changes its DS dependency range. DS follows semantic versioning; pre-releases go to the npm \`next\` dist-tag.
 
 ## Shared repository conventions
 
@@ -282,6 +283,13 @@ function syncTarget(id, dir) {
     manifest.version === product.versions.local,
     `${id}: local version does not match the registry`,
   );
+
+  const documented = new Set(product.dependencies.map((dependency) => dependency.package));
+  for (const name of Object.keys(manifest.dependencies ?? {}))
+    assert(
+      !name.startsWith(`${registry.brand.npmScope}/`) || documented.has(name),
+      `${id}: dependency ${name} is missing from the registry`,
+    );
 
   if (id === 'aiall') {
     assert(

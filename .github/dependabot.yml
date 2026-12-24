@@ -1,0 +1,13 @@
+# Weekly updates of the actions used by the workflows, grouped into one pull request. The shared publish.yml is updated
+# here and copied to the other packages by `npm run ecosystem:sync`.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

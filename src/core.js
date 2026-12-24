@@ -3,7 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootOfPackage = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const readTemplate = (name) => fs.readFileSync(path.join(rootOfPackage, 'templates', name), 'utf8');
+// Git on Windows may check text files out with CRLF. Compare with LF, and write a managed
+// block with the line endings its file already uses.
+const toLf = (text) => text.replace(/\r\n/g, '\n');
+const withEolOf = (text, sample) =>
+  /^[^\n]*\r\n/.test(sample) ? toLf(text).replace(/\n/g, '\r\n') : text;
+const readTemplate = (name) =>
+  toLf(fs.readFileSync(path.join(rootOfPackage, 'templates', name), 'utf8'));
 const managed = '<!-- AIALL MANAGED ENTRYPOINT; edit ALL.md instead. -->';
 const bridge =
   'Before performing this task, open and read `ALL.md` at the repository root. Apply its mandatory rules, then read only the documents and skills whose task triggers match. A Markdown reference is not proof that the file was loaded. If it cannot be read, report that before changing files.';
@@ -200,10 +206,12 @@ function renderBlock(root, packs) {
 }
 
 // Replace the managed block, or append it. Text outside the markers is never changed.
-function replaceBlock(text, block) {
+function replaceBlock(text, lfBlock) {
+  const block = withEolOf(lfBlock, text);
   const begin = text.indexOf(packsBegin),
     end = text.indexOf(packsEnd);
-  if (begin === -1 && end === -1) return `${text.replace(/\s*$/, '')}\n\n${block}\n`;
+  if (begin === -1 && end === -1)
+    return `${text.replace(/\s*$/, '')}${withEolOf('\n\n', text)}${block}${withEolOf('\n', text)}`;
   if (begin === -1 || end < begin)
     throw Error(
       'ALL.md has an unmatched aiall packs marker; fix or remove it, then run sync again',
@@ -226,8 +234,14 @@ function replaceEcosystemBlock(text, expected, file) {
     text.indexOf(ecosystemEnd, end + ecosystemEnd.length) !== -1
   )
     throw Error(`${file} must contain exactly one ecosystem marker pair`);
-  const body = expected.slice(expectedBegin + ecosystemBegin.length, expectedEnd);
+  const body = withEolOf(expected.slice(expectedBegin + ecosystemBegin.length, expectedEnd), text);
   return text.slice(0, begin + ecosystemBegin.length) + body + text.slice(end);
+}
+
+// The date of the registry snapshot inside the managed ecosystem block, or null.
+function snapshotDate(text) {
+  const block = text.slice(text.indexOf(ecosystemBegin), text.indexOf(ecosystemEnd));
+  return /\*\*Registry snapshot checked:\*\* (\d{4}-\d{2}-\d{2})/.exec(block)?.[1] ?? null;
 }
 
 function allMdEntry(root, block) {
@@ -279,7 +293,8 @@ function checkPacksBlock(root, packs, allStat, issues) {
   // Pack versions in the headings change with each release of a pack. Compare the
   // directives only, so a project created by an older version still passes check.
   else if (
-    stripPackVersions(text.slice(begin, end + packsEnd.length)) !== stripPackVersions(expected)
+    stripPackVersions(toLf(text.slice(begin, end + packsEnd.length))) !==
+    stripPackVersions(expected)
   )
     issues.push('ALL.md packs block is out of date; run aiall sync');
 }
@@ -644,7 +659,7 @@ function check(root, agents, config) {
     }
     if (entrypoints.has(name)) {
       const text = fs.readFileSync(dest, 'utf8');
-      if (text !== expected) {
+      if (toLf(text) !== expected) {
         if (text.includes(managed)) issues.push(`Managed entrypoint differs: ${name}`);
         else
           warnings.push(
@@ -662,9 +677,17 @@ function check(root, agents, config) {
     warnings.push(`Custom ecosystem document: ${ecosystem.name}; verify its product data manually`);
     results.push({ file: ecosystem.name, status: 'custom' });
   } else {
-    if (ecosystem.content !== ecosystem.previousContent)
+    // Each release ships its own registry snapshot, so a document written by another release
+    // is outdated, not damaged. The same snapshot with other text was edited by hand.
+    const date = snapshotDate(ecosystem.previousContent);
+    const outdated = date !== null && date !== snapshotDate(ecosystem.content);
+    if (outdated)
+      warnings.push(
+        `Ecosystem document comes from another AI.ALL release: ${ecosystem.name}; run aiall sync to refresh it`,
+      );
+    else if (toLf(ecosystem.content) !== toLf(ecosystem.previousContent))
       issues.push(`Managed ecosystem document differs: ${ecosystem.name}`);
-    results.push({ file: ecosystem.name, status: 'present' });
+    results.push({ file: ecosystem.name, status: outdated ? 'outdated' : 'present' });
   }
   const all = safePath(root, 'ALL.md'),
     allStat = maybeStat(all);
@@ -799,6 +822,8 @@ export async function run(raw) {
       else console.log(usage());
       return;
     }
+    if (checkRequested && command !== 'upgrade')
+      throw Error('--check is only supported by upgrade; to preview changes use --dry-run');
     const savedConfig = readConfig(dir);
     let agents = agentsSpecified ? specifiedAgents : savedConfig?.agents || defaultAgents;
     let agentsFixed = agentsSpecified;
@@ -841,7 +866,7 @@ export async function run(raw) {
       }
       const message =
         status === 'update-available'
-          ? `AI.ALL ${latest} is available (installed ${current}). Run: npm i -g @ai.all/aiall@latest, then aiall sync --dry-run, aiall sync and aiall check. Text outside managed blocks is never changed.`
+          ? `AI.ALL ${latest} is available (installed ${current}). Update it where it is installed (project: npm i -D @ai.all/aiall@latest; Homebrew: brew upgrade aiall; global: npm i -g @ai.all/aiall@latest), then run aiall sync --dry-run, aiall sync and aiall check. Text outside managed blocks is never changed.`
           : status === 'up-to-date'
             ? `AI.ALL ${current} is the latest version.`
             : status === 'unknown'

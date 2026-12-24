@@ -11,7 +11,7 @@ AI.ALL provides portable agent instructions, managed entrypoints, and product-pa
 
 ```bash
 npm test            # node --test
-npm run check       # syntax checks, then tests
+npm run check       # syntax checks, ecosystem check, then tests
 npm run ecosystem:sync -- --require-all
 npm run ecosystem:check
 npm pack --dry-run  # the files that would be published
@@ -19,7 +19,7 @@ npm pack --dry-run  # the files that would be published
 
 The supported Node.js range is `engines.node` in `package.json`. The package has no runtime dependencies.
 
-CI runs formatting, checks and the packed CLI smoke test on Node 18, 20, 22 and 24 on Linux, plus Node 22 on Windows, for `main` and stable `v*` tags. Run the workflow manually to include the optional macOS Node 22 check (`.github/workflows/ci.yml`).
+CI runs formatting, checks and the packed CLI smoke test on Node 18, 20, 22 and 24 on Linux, plus Node 22 on Windows for pushes and pull requests to `main`. Run the workflow manually to include the optional macOS Node 22 check (`.github/workflows/ci.yml`).
 
 ## Rules
 

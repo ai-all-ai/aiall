@@ -21,6 +21,14 @@ function cleanup(root) {
   fs.rmSync(root, { recursive: true, force: true });
 }
 
+test('ecosystem release badges exclude GitHub prereleases', () => {
+  const repository = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  for (const file of ['README.md', 'docs/ECOSYSTEM.md', 'templates/ecosystem.md']) {
+    const text = fs.readFileSync(path.join(repository, file), 'utf8');
+    assert.doesNotMatch(text, /include_prereleases/);
+  }
+});
+
 test('init creates complete base and check succeeds', () => {
   const root = temp();
   try {
@@ -440,4 +448,100 @@ test('optional adapters and dry-run remain supported', () => {
   } finally {
     cleanup(root);
   }
+});
+
+// Rewrite every generated text file the way Git on Windows checks it out.
+function toCrlf(root) {
+  for (const name of fs.readdirSync(root, { recursive: true })) {
+    const file = path.join(root, name);
+    if (!fs.statSync(file).isFile()) continue;
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\r?\n/g, '\r\n'));
+  }
+}
+
+test('files with Windows line endings pass check and keep them after sync', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init', '--all-agents').status, 0);
+    toCrlf(root);
+    const checked = run(root, 'check');
+    assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+    assert.deepEqual(JSON.parse(checked.stdout).warnings, []);
+
+    for (const [name, from] of [
+      ['ALL.md', '## Directives from packs'],
+      ['.ai/ecosystem.md', '# AI.ALL ecosystem'],
+    ]) {
+      const file = path.join(root, name);
+      const text = fs.readFileSync(file, 'utf8');
+      fs.writeFileSync(file, text.replace(from, '# Stale'));
+      assert.equal(run(root, 'check').status, 1, `${name} must still be compared`);
+      assert.equal(run(root, 'sync').status, 0);
+      assert.equal(fs.readFileSync(file, 'utf8'), text);
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('an ecosystem document from another release is a warning until sync', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init').status, 0);
+    const file = path.join(root, '.ai/ecosystem.md');
+    const current = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(
+      file,
+      current.replace(/(snapshot checked:\*\*) \S+<br>/, '$1 2026-01-01<br>\nOlder text'),
+    );
+    const outdated = run(root, 'check');
+    assert.equal(outdated.status, 0, outdated.stdout + outdated.stderr);
+    assert.match(JSON.parse(outdated.stdout).warnings[0], /another AI\.ALL release/);
+
+    assert.equal(run(root, 'sync').status, 0);
+    assert.equal(fs.readFileSync(file, 'utf8'), current);
+    assert.deepEqual(JSON.parse(run(root, 'check').stdout).warnings, []);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('--check is rejected outside upgrade and writes nothing', () => {
+  const root = temp();
+  try {
+    for (const command of ['init', 'sync', 'check']) {
+      const result = run(root, command, '--check');
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /--check is only supported by upgrade/);
+    }
+    assert.deepEqual(fs.readdirSync(root), []);
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('generated guides have no relative links that miss in the project', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init').status, 0);
+    for (const name of fs.readdirSync(path.join(root, '.ai'), { recursive: true })) {
+      const file = path.join(root, '.ai', name);
+      // The ecosystem guide documents the AI.ALL repository itself.
+      if (!name.endsWith('.md') || name === 'ecosystem.md') continue;
+      for (const [, link] of fs.readFileSync(file, 'utf8').matchAll(/\]\(([^)#]+)[^)]*\)/g)) {
+        if (/^https:/.test(link)) continue;
+        assert.ok(fs.existsSync(path.resolve(path.dirname(file), link)), `${name}: ${link}`);
+      }
+    }
+  } finally {
+    cleanup(root);
+  }
+});
+
+test('README examples pin the current version', () => {
+  const repository = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  const { version } = JSON.parse(fs.readFileSync(path.join(repository, 'package.json'), 'utf8'));
+  const readme = fs.readFileSync(path.join(repository, 'README.md'), 'utf8');
+  for (const [, pinned] of readme.matchAll(/@ai\.all\/aiall@(\d+\.\d+\.\d+)/g))
+    assert.equal(pinned, version);
 });

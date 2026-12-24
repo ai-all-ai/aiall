@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-20",
+  "checkedOn": "2026-12-24",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -23,8 +23,8 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.4.1",
-        "tested": "1.4.0"
+        "local": "1.5.0",
+        "tested": "1.5.0"
       },
       "install": {
         "bin": "aiall",
@@ -44,7 +44,7 @@
       "responsibilities": [
         "Owns engineering standards, source validation, QA guidance, and reference profiles.",
         "Its current initializer and reference project target Nuxt 4 and Vue 3.",
-        "Validates build output; production post-processing belongs to the separate DS package."
+        "Validates build output; production post-processing belongs to the separate DS package, which `ds7 build` runs."
       ],
       "dependencies": [
         {
@@ -54,11 +54,15 @@
         {
           "package": "@ai.all/ui",
           "reason": "Required by the current Nuxt initializer and its Brandbook scaffold; standards and checks remain usable independently."
+        },
+        {
+          "package": "@ai.all/ds",
+          "reason": "Runs the static build optimizer behind `ds7 build` and `ds7 ds`; these commands need Node.js 20.19 or newer."
         }
       ],
       "versions": {
-        "local": "2.17.0",
-        "tested": "2.16.0"
+        "local": "2.18.0",
+        "tested": "2.17.0"
       },
       "install": {
         "bin": "ds7",
@@ -95,7 +99,7 @@
         }
       ],
       "versions": {
-        "local": "1.1.1",
+        "local": "1.2.0",
         "tested": "1.1.1"
       },
       "install": {
@@ -120,8 +124,8 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.0.1",
-        "tested": "1.0.0"
+        "local": "1.1.0",
+        "tested": "1.0.1"
       },
       "install": {
         "bin": "ds",
@@ -136,6 +140,6 @@
     "DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.",
     "UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.",
     "DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.",
-    "DS is published on npm (`@ai.all/ds`). DS7 and UI can consume it through its CLI, Node API or Nuxt module."
+    "DS works with any static generator through its CLI, Node API or Nuxt module. DS7 includes it as a dependency; UI does not need it."
   ]
 }
