@@ -12,36 +12,20 @@
 </div>
 
 ```bash
-npx @ai.all/aiall init     # try it without installing; see Install for the project setup
+npm install --save-dev @ai.all/aiall
+npx aiall init
 ```
 
 AI.ALL creates a project-wide `ALL.md` registry and minimal native entrypoints, which point each coding agent to common rules. It does **not** claim that every agent automatically expands Markdown links, discovers arbitrary skill directories, or obeys all instructions. Real agent loading must be smoke-tested per product and version.
 
-> This repository is the source of `@ai.all/aiall`. Pushing a release tag publishes it to npm; see [Release](#release).
-
 ## Documentation map
 
-| Start here for | Guide |
+| If you need to | Start with |
 | --- | --- |
 | Install and use the CLI | [Install](#install) · [Quick start](#quick-start) · [Commands](#commands) |
 | Understand agent support | [Adapter notes](docs/COMPATIBILITY.md) · [Supported adapters](#supported-adapters-and-caveats) |
 | Understand packs and product boundaries | [Packs](#packs) · [Ecosystem](docs/ECOSYSTEM.md) · [Glossary](docs/GLOSSARY.md) |
-| Prepare a release or contribution | [Release process](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) |
-
-## AI.ALL ecosystem
-
-<!-- ecosystem:begin -->
-### Product boundaries
-
-| Product | npm `latest` | GitHub release | Responsibility |
-| --- | --- | --- | --- |
-| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/aiall?label=latest)](https://www.npmjs.com/package/@ai.all/aiall) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/aiall?label=release)](https://github.com/ai-all-ai/aiall/releases) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. |
-| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?label=release)](https://github.com/ai-all-ai/ds7/releases) | Framework-independent web standards, architecture guidance, templates, and quality checks. |
-| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?label=release)](https://github.com/ai-all-ai/ui/releases) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. |
-| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?label=release)](https://github.com/ai-all-ai/ds/releases) | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. |
-
-See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).
-<!-- ecosystem:end -->
+| Prepare a release or contribution | [Release process](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) · [Documentation format](docs/DOCS-FORMAT.md) |
 
 ## Install
 
@@ -102,23 +86,23 @@ To run from a source checkout instead, use `node ./bin/cli.js` in place of `npx 
 Common options:
 
 ```bash
-npx @ai.all/aiall init --path /projects/shop
-npx @ai.all/aiall init --path /projects/shop --all-agents --dry-run
-npx @ai.all/aiall init --path /projects/shop --detect --dry-run
-npx @ai.all/aiall init --path /projects/shop --agents codex,claude,gemini,cursor,copilot
-npx @ai.all/aiall detect --path /projects/shop --json
-npx @ai.all/aiall sync --path /projects/shop
-npx @ai.all/aiall doctor --path /projects/shop
-npx @ai.all/aiall check --path /projects/shop
-npx @ai.all/aiall check --path /projects/shop --agents cursor
-npx @ai.all/aiall packs add ds7/aiall-pack.json --path /projects/shop --dry-run
+npx aiall init --path /projects/shop
+npx aiall init --path /projects/shop --all-agents --dry-run
+npx aiall init --path /projects/shop --detect --dry-run
+npx aiall init --path /projects/shop --agents codex,claude,gemini,cursor,copilot
+npx aiall detect --path /projects/shop --json
+npx aiall sync --path /projects/shop
+npx aiall doctor --path /projects/shop
+npx aiall check --path /projects/shop
+npx aiall check --path /projects/shop --agents cursor
+npx aiall packs add ds7/aiall-pack.json --path /projects/shop --dry-run
 ```
 
 Default native adapters for a new project: `codex`, `claude`, `gemini`. Optional adapters: `cursor`, `copilot`, `windsurf`, `roo`, `antigravity`. `opencode` and some other coding agents can read `AGENTS.md` directly, so no duplicate native file is generated for them. `init --agents` and `sync --agents` save the selected list in `.ai/aiall.json`. Without an explicit option, `init` and `sync` use the saved list, or the defaults when no config exists. `check` and `doctor` follow the same rule; passing `--agents` to either performs a one-off check and does not change configuration.
 
-`detect` reports three distinct signals: CLI installation (only for agents with a detectable CLI), the adapter-specific project entrypoint, and explicit selection in `.ai/aiall.json`. A shared `AGENTS.md` is listed as a project file but is not evidence that Codex is installed. IDEs without a detectable CLI are reported as unknown, not absent. Detection is **evidence**, not guaranteed detection of every installed IDE. This tool does not inspect users' private application folders, install extensions or read secrets.
+`detect` reports CLI installation, project entrypoints and explicit selection as separate evidence, not proof that an agent loads the files. It does not inspect private application folders, install extensions or read secrets. The meaning of each field is in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md#aiall-detection-and-adapter-selection).
 
-### Safety / idempotence
+### Safety and repeated runs
 
 - `init` and `sync` create missing instructions and **never overwrite existing custom instructions**. An explicit `--agents` may update only `.ai/aiall.json`; removing an agent from that list never deletes its existing entrypoint.
 - `.ai/ecosystem.md` is managed only between its markers; project text outside that block is preserved. A custom file without markers is left untouched and reported as a warning.
@@ -191,7 +175,7 @@ The project stores only the list of enabled packs, never their text:
 { "packs": ["aiall-core", "ds7/aiall-pack.json"] }
 ```
 
-`sync` renders the managed directive section of `ALL.md` from the enabled packs. Text you write outside that section is kept. To update a pack, run `npm i -D <pack>@latest` and then `npx aiall sync`; for DS7, run `npx ds7 update` in between. The project state does not change, so no version is recorded in the project.
+`sync` renders the managed directive section of `ALL.md` from the enabled packs. Text you write outside that section is kept. To update a pack, run `npm install --save-dev <pack>@latest` and then `npx aiall sync`. For DS7, run `npx ds7 update` in between. The project state does not change, so no version is recorded in the project.
 
 **Recommended for web projects:** install DS7 as well.
 
@@ -245,6 +229,21 @@ Pin a tested release and update deliberately; CI checks structure, **not** that 
 
 Vendor documentation is linked in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Docs are current research starting points, not guarantees for every version.
 
+## AI.ALL ecosystem
+
+<!-- ecosystem:begin -->
+### Product boundaries
+
+| Product | npm `latest` | GitHub release | Responsibility |
+| --- | --- | --- | --- |
+| [AI.ALL](https://github.com/ai-all-ai/aiall) ([`@ai.all/aiall`](https://www.npmjs.com/package/@ai.all/aiall)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/aiall?label=latest)](https://www.npmjs.com/package/@ai.all/aiall) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/aiall?label=release)](https://github.com/ai-all-ai/aiall/releases) | AI agent instructions, pack routing, entrypoint synchronization, and ecosystem registry. |
+| [DS7](https://github.com/ai-all-ai/ds7) ([`@ai.all/ds7`](https://www.npmjs.com/package/@ai.all/ds7)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?label=release)](https://github.com/ai-all-ai/ds7/releases) | Framework-independent web standards, architecture guidance, templates, and quality checks. |
+| [UI](https://github.com/ai-all-ai/ui) ([`@ai.all/ui`](https://www.npmjs.com/package/@ai.all/ui)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?label=release)](https://github.com/ai-all-ai/ui/releases) | Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine. |
+| [DS](https://github.com/ai-all-ai/ds) ([`@ai.all/ds`](https://www.npmjs.com/package/@ai.all/ds)) | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?label=release)](https://github.com/ai-all-ai/ds/releases) | Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module. |
+
+See [ecosystem boundaries, dependencies, compatibility and verified versions](docs/ECOSYSTEM.md).
+<!-- ecosystem:end -->
+
 ## Release
 
 ```bash
@@ -252,7 +251,7 @@ npm run verify                  # format check, syntax and ecosystem checks, tes
 bash scripts/release-check.sh   # clean tree, unused tag, CHANGELOG section, unused npm version
 ```
 
-Pushing a `vX.Y.Z` tag runs `.github/workflows/publish.yml`, the workflow shared by all AI.ALL packages: it checks the tag against `package.json` and `CHANGELOG.md`, runs `npm run verify`, publishes to npm with provenance through trusted publishing (environment `npm`; final versions go to `latest`, `-beta.N` pre-releases to `next`), then creates the GitHub Release from the matching `CHANGELOG.md` section and, for final versions, asks `ai-all-ai/homebrew-tap` to update the formula. **Pushing a tag publishes the package**, so push it only when the release is approved. The Homebrew formula in [ai-all-ai/homebrew-tap](https://github.com/ai-all-ai/homebrew-tap) follows npm `latest`. Never republish an existing version. See [docs/RELEASE.md](docs/RELEASE.md) for the full release sequence.
+**Pushing a `vX.Y.Z` tag publishes the package**: npm first, then the GitHub Release and the Homebrew formula. Push it only when the release is approved, and never republish an existing version. The full sequence and the shared workflow are described in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Contributing and security
 
@@ -260,4 +259,4 @@ Contribution rules: [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities p
 
 ## License
 
-MIT; see `LICENSE`.
+MIT. See [LICENSE](LICENSE).

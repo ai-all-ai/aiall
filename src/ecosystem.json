@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-24",
+  "checkedOn": "2026-12-25",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -44,7 +44,8 @@
       "responsibilities": [
         "Owns engineering standards, source validation, QA guidance, and reference profiles.",
         "Its current initializer and reference project target Nuxt 4 and Vue 3.",
-        "Validates build output; production post-processing belongs to the separate DS package, which `ds7 build` runs."
+        "Validates build output; production post-processing belongs to the separate DS package, which `ds7 build` runs.",
+        "Owns command-line processing of the files in `public/`: responsive images, SVG and metadata."
       ],
       "dependencies": [
         {
@@ -61,7 +62,7 @@
         }
       ],
       "versions": {
-        "local": "2.18.0",
+        "local": "2.19.0",
         "tested": "2.17.0"
       },
       "install": {
@@ -81,7 +82,7 @@
       "summary": "Vue components, design tokens, a living Brandbook, developer tools, and the Media Engine.",
       "responsibilities": [
         "Owns UI components, token foundations, Nuxt integration, Brandbook, and development overlays.",
-        "Owns source-media editing and asset generation workflows.",
+        "Owns the interactive source gallery, where source media are reviewed and edited during development.",
         "Does not depend at runtime on AI.ALL or DS7."
       ],
       "dependencies": [
@@ -99,8 +100,8 @@
         }
       ],
       "versions": {
-        "local": "1.2.0",
-        "tested": "1.1.1"
+        "local": "1.3.0",
+        "tested": "1.3.0"
       },
       "install": {
         "bin": "ui",
@@ -118,14 +119,14 @@
       "releaseChannel": "latest",
       "summary": "Static build orchestration, safe HTML optimization, optional document-matched CSS inlining, compression and size reporting, as a CLI, a Node API and a Nuxt module.",
       "responsibilities": [
-        "Owns static-output post-processing and build-size analysis; framework-specific generators remain responsible for rendering and bundling.",
+        "Owns static-output post-processing: minification, compression, file hashes and build-size analysis. Framework-specific generators remain responsible for rendering and bundling.",
         "Wraps existing generator commands, optionally optimizes prerendered HTML and document-used CSS, and writes compression sidecars.",
         "Published on npm (`npm i -D @ai.all/ds`)."
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.1.0",
-        "tested": "1.0.1"
+        "local": "1.1.2",
+        "tested": "1.1.1"
       },
       "install": {
         "bin": "ds",
@@ -139,7 +140,7 @@
     "AI.ALL works without DS7 or UI. Packs are opt-in and do not install other products by themselves.",
     "DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.",
     "UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.",
-    "DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.",
+    "Media work has two owners: DS7 processes the files in `public/` from the command line, and UI provides the interactive source gallery. DS does not process images.",
     "DS works with any static generator through its CLI, Node API or Nuxt module. DS7 includes it as a dependency; UI does not need it."
   ]
 }

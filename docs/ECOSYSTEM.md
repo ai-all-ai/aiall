@@ -2,7 +2,7 @@
 
 <!-- Generated from src/ecosystem.json by scripts/sync-ecosystem.mjs. -->
 
-**Registry snapshot checked:** 2026-12-24<br>
+**Registry snapshot checked:** 2026-12-25<br>
 **Brand and organization:** AI.ALL · GitHub `ai-all-ai` · npm scope `@ai.all`<br>
 **Maintainer metadata:** Igor Orlov
 
@@ -44,7 +44,7 @@ This file is generated from the AI.ALL product registry. Package names and repos
 - AI.ALL works without DS7 or UI. Packs are opt-in and do not install other products by themselves.
 - DS7 depends on UI because its current initializer creates a Nuxt application that consumes UI components, styles, and the Brandbook. Removing that dependency requires an explicit UI-free initializer profile and an integration migration.
 - UI can be used without AI.ALL or DS7. Its AI.ALL pack is optional.
-- DS7 currently provides responsive image generation as well as media validation. Moving generation to UI is a target, not a completed migration; keep the DS7 command until UI feature parity and consumer migration are verified.
+- Media work has two owners: DS7 processes the files in `public/` from the command line, and UI provides the interactive source gallery. DS does not process images.
 - DS works with any static generator through its CLI, Node API or Nuxt module. DS7 includes it as a dependency; UI does not need it.
 
 | Integration | Supported use |
@@ -64,9 +64,9 @@ Release versions come from the checked-out manifests and are the versions each p
 | Product | Release version | npm `latest` | Latest GitHub release | Tested version |
 | --- | --- | --- | --- | --- |
 | AI.ALL | 1.5.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/aiall?label=latest)](https://www.npmjs.com/package/@ai.all/aiall) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/aiall?label=release)](https://github.com/ai-all-ai/aiall/releases) | 1.5.0 |
-| DS7 | 2.18.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?label=release)](https://github.com/ai-all-ai/ds7/releases) | 2.17.0 |
-| UI | 1.2.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?label=release)](https://github.com/ai-all-ai/ui/releases) | 1.1.1 |
-| DS | 1.1.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?label=release)](https://github.com/ai-all-ai/ds/releases) | 1.0.1 |
+| DS7 | 2.19.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds7?label=latest)](https://www.npmjs.com/package/@ai.all/ds7) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds7?label=release)](https://github.com/ai-all-ai/ds7/releases) | 2.17.0 |
+| UI | 1.3.0 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ui?label=latest)](https://www.npmjs.com/package/@ai.all/ui) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ui?label=release)](https://github.com/ai-all-ai/ui/releases) | 1.3.0 |
+| DS | 1.1.2 | [![npm latest](https://img.shields.io/npm/v/@ai.all/ds?label=latest)](https://www.npmjs.com/package/@ai.all/ds) | [![GitHub release](https://img.shields.io/github/v/release/ai-all-ai/ds?label=release)](https://github.com/ai-all-ai/ds/releases) | 1.1.1 |
 
 ## Release order
 
@@ -81,6 +81,7 @@ Release versions come from the checked-out manifests and are the versions each p
 - Keep code, comments, commit messages, and technical documentation in English. Localize end-user text through the owning product's locale layer.
 - Do not rewrite Git history, third-party authorship, or legally significant copyright notices without evidence and approval.
 - Never add attribution trailers to commits in these repositories. Use the repository owner's configured identity and installed commit hooks.
+- Write documents in the shared [documentation format](https://github.com/ai-all-ai/aiall/blob/main/docs/DOCS-FORMAT.md).
 - Keep canonical guidance in its owning package. Other products and target projects link to or consume that source rather than vendoring full copies.
 - Do not publish packages or push Git changes without explicit approval.
 

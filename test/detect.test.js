@@ -2,13 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { cleanup, cli, temp } from './helpers.js';
 
-const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/cli.js');
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'aiall-detect-'));
-const cleanup = (dir) => fs.rmSync(dir, { recursive: true, force: true });
 // Run the CLI with PATH limited to `bin`, so only the fake executables there count as installed.
 const run = (root, bin, ...args) =>
   spawnSync(process.execPath, [cli, ...args, '--path', root], {

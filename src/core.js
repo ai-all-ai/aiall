@@ -10,6 +10,8 @@ const withEolOf = (text, sample) =>
   /^[^\n]*\r\n/.test(sample) ? toLf(text).replace(/\n/g, '\r\n') : text;
 const readTemplate = (name) =>
   toLf(fs.readFileSync(path.join(rootOfPackage, 'templates', name), 'utf8'));
+const packageVersion = () =>
+  JSON.parse(fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8')).version;
 const managed = '<!-- AIALL MANAGED ENTRYPOINT; edit ALL.md instead. -->';
 const bridge =
   'Before performing this task, open and read `ALL.md` at the repository root. Apply its mandatory rules, then read only the documents and skills whose task triggers match. A Markdown reference is not proof that the file was loaded. If it cannot be read, report that before changing files.';
@@ -78,7 +80,7 @@ const defaultPacks = ['aiall-core'];
 const packNamePattern = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const corePack = () => ({
   name: 'aiall-core',
-  version: JSON.parse(fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8')).version,
+  version: packageVersion(),
   title: 'AI.ALL core routing',
   directives: [
     {
@@ -727,6 +729,11 @@ function emitJson(response) {
   process.exitCode = response.code;
 }
 
+function printResults(command, results, json) {
+  if (json) emitJson(jsonResponse(command, { results }));
+  else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
+}
+
 // Shared by init, sync and packs. The packs block is rendered first, so a missing
 // pack stops the command before any file is written.
 function syncProject({ dir, agents, agentsSpecified, packs, packsChanged, savedConfig, dryRun }) {
@@ -810,9 +817,7 @@ export async function run(raw) {
       check: checkRequested,
     } = opts;
     if (command === 'version') {
-      const version = JSON.parse(
-        fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8'),
-      ).version;
+      const version = packageVersion();
       if (json) emitJson(jsonResponse(command, { results: [{ version }] }));
       else console.log(version);
       return;
@@ -849,9 +854,7 @@ export async function run(raw) {
       return;
     }
     if (command === 'upgrade') {
-      const current = JSON.parse(
-        fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8'),
-      ).version;
+      const current = packageVersion();
       let latest = null,
         status = 'not-checked',
         error = null;
@@ -916,8 +919,7 @@ export async function run(raw) {
         savedConfig,
         dryRun,
       });
-      if (json) emitJson(jsonResponse(command, { results }));
-      else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
+      printResults(command, results, json);
       return;
     }
     if (command === 'init' || command === 'sync') {
@@ -930,8 +932,7 @@ export async function run(raw) {
         savedConfig,
         dryRun,
       });
-      if (json) emitJson(jsonResponse(command, { results }));
-      else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
+      printResults(command, results, json);
       return;
     }
     if (command === 'check' || command === 'doctor') {

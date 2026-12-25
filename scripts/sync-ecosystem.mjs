@@ -183,6 +183,7 @@ ${versionTable()}
 - Keep code, comments, commit messages, and technical documentation in English. Localize end-user text through the owning product's locale layer.
 - Do not rewrite Git history, third-party authorship, or legally significant copyright notices without evidence and approval.
 - Never add attribution trailers to commits in these repositories. Use the repository owner's configured identity and installed commit hooks.
+- Write documents in the shared [documentation format](https://github.com/ai-all-ai/aiall/blob/main/docs/DOCS-FORMAT.md).
 - Keep canonical guidance in its owning package. Other products and target projects link to or consume that source rather than vendoring full copies.
 - Do not publish packages or push Git changes without explicit approval.
 

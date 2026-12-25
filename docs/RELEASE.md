@@ -1,23 +1,52 @@
 # Release process
 
-1. Review changes and run `npm run verify` (format check, `npm run check`, `npm pack --dry-run`).
-2. Confirm package name `@ai.all/aiall`, the version, and repository metadata in `package.json`.
-3. Check `npm view @ai.all/aiall versions --json` before choosing a new version.
-4. Ensure `LICENSE`, `README.md`, `bin/`, `brand/`, `docs/`, `src/` and `templates/` are included in the npm tarball (`npm pack --dry-run`), and nothing else.
-5. Review the Git diff and commit/push to the intended repository with owner permission.
-6. Push the matching `vVERSION` tag only with explicit owner authorization. Pushing a `vX.Y.Z` tag runs `.github/workflows/publish.yml`, the workflow shared by all AI.ALL packages: it checks the tag against `package.json` and `CHANGELOG.md`, runs `npm run verify`, publishes to npm with provenance through trusted publishing (environment `npm`; final versions go to `latest`, `-beta.N` pre-releases to `next`), then creates the GitHub Release from the matching `CHANGELOG.md` section and, for final versions, asks `ai-all-ai/homebrew-tap` to update the formula. **Pushing a tag publishes the package**, so push it only when the release is approved. A manual fallback is `npm publish --access public --tag latest` with 2FA.
-7. Verify `npm view @ai.all/aiall@VERSION version dist.tarball` and exercise `npx @ai.all/aiall@VERSION init` in a fresh temporary project.
-8. Check that the GitHub Release for `vVERSION` exists and shows the CHANGELOG notes.
+How the maintainer releases `@ai.all/aiall`. The section [Publish](#publish) describes the workflow shared by all AI.ALL packages.
 
-## Compatibility check before publishing
+## Before the release
 
-Run this once for each release, in an empty folder, with the tarball of the new version and the previous published version:
+1. Move the `Unreleased` lines of `CHANGELOG.md` to a new version heading with the date, and set the same version in `package.json`.
+2. Run `npm run ecosystem:sync`, so the registry and the generated files show the new version. `npm test` fails when the README pins another one.
+3. Run `npm run verify`: format check, syntax and ecosystem checks, tests and `npm pack --dry-run`. The archive must contain `LICENSE`, `README.md`, `bin/`, `brand/`, `docs/`, `src/` and `templates/`, and nothing else.
+4. Run the [compatibility check](#compatibility-check).
+5. Commit, then run `bash scripts/release-check.sh`. It checks for a clean tree, an unused tag, the `CHANGELOG.md` section and an unused npm version.
 
-1. `npm pack @ai.all/aiall@PREVIOUS` (the last published release) and create a project with it: `npx aiall init --path project`.
-2. Install the new tarball into the same project and run `aiall check --path project`. It must pass before any `sync`; a warning about an older `.ai/ecosystem.md` is expected.
-3. Run `aiall sync --path project` and check again. Text you wrote outside the packs block must be unchanged.
-4. If the release changes a command, flag or file format, the change must be a major version, or it must keep the old behaviour.
+## Publish
 
-Homebrew needs no step from this repository. The release workflow notifies `ai-all-ai/homebrew-tap` when the secret `TAP_DISPATCH_TOKEN` is set; the tap also checks the npm `latest` version every six hours. Either way it opens a pull request that updates its formula. Review and merge that pull request after its checks pass.
+Push the release commit and wait until CI passes on `main`:
 
-The release workflow is generated from this repository into DS7, UI and DS by `npm run ecosystem:sync`; edit it here only.
+```bash
+git push origin main
+```
+
+**Pushing a tag publishes the package and cannot be undone.** Do it only with the explicit approval of the owner. Replace `X.Y.Z` with the version in `package.json`:
+
+```bash
+git tag -a vX.Y.Z -m "Release X.Y.Z"
+git push origin vX.Y.Z
+```
+
+The tag runs `.github/workflows/publish.yml`, which does the following in order:
+
+1. Checks the tag against `package.json` and `CHANGELOG.md`, and runs `npm run verify`.
+2. Publishes to npm with provenance through trusted publishing, in the environment `npm`. Final versions go to the dist-tag `latest`, pre-releases such as `X.Y.Z-beta.N` to `next`.
+3. Creates the GitHub Release with the matching `CHANGELOG.md` section as its notes.
+4. For final versions, notifies `ai-all-ai/homebrew-tap` when the secret `TAP_DISPATCH_TOKEN` is set. The tap also checks npm every six hours. Either way it opens a pull request with the new formula; merge it after its checks pass.
+
+Never republish a version or move a published tag. If a release is wrong, fix it in a new patch version.
+
+The workflow is generated from this repository into DS7, UI and DS by `npm run ecosystem:sync`. Edit it here only.
+
+## After the release
+
+1. Check that npm has the version: `npm view @ai.all/aiall@X.Y.Z version dist.tarball`.
+2. Run `npx @ai.all/aiall@X.Y.Z init` in an empty folder.
+3. Check that the GitHub Release for `vX.Y.Z` exists and shows the notes.
+
+## Compatibility check
+
+Run this once for each release, in an empty folder, with the archive of the new version and the last published version:
+
+1. Install the last published version and create a project with it: `npx aiall init --path PROJECT`, where `PROJECT` is a new folder.
+2. Install the new archive in the same place and run `npx aiall check --path PROJECT`. It must pass before any `sync`; a warning about an older `.ai/ecosystem.md` is expected.
+3. Run `npx aiall sync --path PROJECT` and check again. Text you wrote outside the packs block must be unchanged.
+4. A release that changes a command, a flag or a file format must be a major version or keep the old behavior.
