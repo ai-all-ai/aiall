@@ -2,15 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { cleanup, cli, run, temp } from './helpers.js';
 
-const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/cli.js');
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'aiall-packs-'));
-const run = (root, ...args) =>
-  spawnSync(process.execPath, [cli, ...args, '--path', root], { encoding: 'utf8' });
-const cleanup = (root) => fs.rmSync(root, { recursive: true, force: true });
 const read = (root, file) => fs.readFileSync(path.join(root, file), 'utf8');
 const config = (root) => JSON.parse(read(root, '.ai/aiall.json'));
 

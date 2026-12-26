@@ -10,6 +10,8 @@ const withEolOf = (text, sample) =>
   /^[^\n]*\r\n/.test(sample) ? toLf(text).replace(/\n/g, '\r\n') : text;
 const readTemplate = (name) =>
   toLf(fs.readFileSync(path.join(rootOfPackage, 'templates', name), 'utf8'));
+const packageVersion = () =>
+  JSON.parse(fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8')).version;
 const managed = '<!-- AIALL MANAGED ENTRYPOINT; edit ALL.md instead. -->';
 const bridge =
   'Before performing this task, open and read `ALL.md` at the repository root. Apply its mandatory rules, then read only the documents and skills whose task triggers match. A Markdown reference is not proof that the file was loaded. If it cannot be read, report that before changing files.';
@@ -64,9 +66,13 @@ const systemTemplates = {
   '.ai/rules/git.md': 'git.md',
   '.ai/rules/coding.md': 'coding.md',
   '.ai/rules/testing.md': 'testing.md',
+  '.ai/workflows/new-project.md': 'new-project.md',
   '.ai/workflows/review.md': 'review.md',
   '.ai/integrations/registry.md': 'integrations.md',
 };
+// Guides added after 1.0 and the release that added them. In a project written by an older
+// release a missing one is a warning, so upgrading AI.ALL does not break `check`.
+const addedIn = { '.ai/workflows/new-project.md': '1.6.0' };
 const configFile = '.ai/aiall.json';
 const originalConfigContent = Symbol('originalConfigContent');
 
@@ -78,7 +84,7 @@ const defaultPacks = ['aiall-core'];
 const packNamePattern = /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/;
 const corePack = () => ({
   name: 'aiall-core',
-  version: JSON.parse(fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8')).version,
+  version: packageVersion(),
   title: 'AI.ALL core routing',
   directives: [
     {
@@ -105,6 +111,12 @@ const corePack = () => ({
       title: 'Source code',
       summary: 'Read before changing source code.',
       doc: '.ai/rules/coding.md',
+    },
+    {
+      id: 'aiall.new-project',
+      title: 'New project or large new part',
+      summary: 'Read before starting a project, a site or a large new part of one.',
+      doc: '.ai/workflows/new-project.md',
     },
     {
       id: 'aiall.testing',
@@ -186,10 +198,27 @@ function loadPack(root, ref) {
 // Remove the version from pack headings: '### aiall-core 0.3.0' -> '### aiall-core'.
 const stripPackVersions = (block) => block.replace(/^(### \S+) \S+$/gm, '$1');
 
-function renderBlock(root, packs) {
+// True when the project was written by a release that did not have this guide yet.
+const isNewerGuide = (file, writtenBy) =>
+  writtenBy !== null &&
+  Object.hasOwn(addedIn, file) &&
+  compareVersions(writtenBy, addedIn[file]) < 0;
+
+// The stable AI.ALL version in the packs block of ALL.md, or null.
+function writtenByVersion(root) {
+  const file = safePath(root, 'ALL.md');
+  if (!maybeStat(file)?.isFile()) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  const block = text.slice(text.indexOf(packsBegin), text.indexOf(packsEnd));
+  return /^### aiall-core (\d+\.\d+\.\d+)\r?$/m.exec(block)?.[1] ?? null;
+}
+
+// With `writtenBy`, leave out the core guides which that older release did not have.
+function renderBlock(root, packs, writtenBy = null) {
   const sections = packs.map((ref) => {
     const pack = loadPack(root, ref);
     const items = pack.directives
+      .filter((d) => pack.name !== 'aiall-core' || !isNewerGuide(d.doc, writtenBy))
       .map((d) => `- **${d.title}** (\`${d.id}\`): ${d.summary} Read [${d.doc}](${d.doc}).`)
       .join('\n');
     return `### ${pack.name} ${pack.version}\n\n${items}`;
@@ -277,10 +306,10 @@ function ecosystemEntry(root) {
     : { name, dest, exists, managed: true, previousContent, content };
 }
 
-function checkPacksBlock(root, packs, allStat, issues) {
+function checkPacksBlock(root, packs, allStat, issues, writtenBy) {
   let expected;
   try {
-    expected = renderBlock(root, packs);
+    expected = [renderBlock(root, packs), renderBlock(root, packs, writtenBy)];
   } catch (error) {
     issues.push(error.message);
     return;
@@ -293,8 +322,9 @@ function checkPacksBlock(root, packs, allStat, issues) {
   // Pack versions in the headings change with each release of a pack. Compare the
   // directives only, so a project created by an older version still passes check.
   else if (
-    stripPackVersions(toLf(text.slice(begin, end + packsEnd.length))) !==
-    stripPackVersions(expected)
+    !expected
+      .map(stripPackVersions)
+      .includes(stripPackVersions(toLf(text.slice(begin, end + packsEnd.length))))
   )
     issues.push('ALL.md packs block is out of date; run aiall sync');
 }
@@ -644,12 +674,15 @@ function check(root, agents, config) {
   const issues = [],
     warnings = [],
     results = [];
+  const writtenBy = writtenByVersion(root);
   const entrypoints = new Set(agents.map((agent) => AGENTS[agent].file));
   for (const [name, expected] of Object.entries(desired(agents))) {
     const dest = safePath(root, name),
       stat = maybeStat(dest);
     if (!stat) {
-      issues.push(`Missing: ${name}`);
+      if (isNewerGuide(name, writtenBy))
+        warnings.push(`New in this AI.ALL release: ${name}; run aiall sync to add it`);
+      else issues.push(`Missing: ${name}`);
       results.push({ file: name, status: 'missing' });
       continue;
     }
@@ -696,7 +729,7 @@ function check(root, agents, config) {
     results.push({ file: 'ALL.md', status: 'missing' });
   } else if (!allStat.isFile()) issues.push('Not a regular file: ALL.md');
   else results.push({ file: 'ALL.md', status: 'present' });
-  checkPacksBlock(root, config?.packs ?? defaultPacks, allStat, issues);
+  checkPacksBlock(root, config?.packs ?? defaultPacks, allStat, issues, writtenBy);
   if (allStat?.isFile()) {
     const source = fs.readFileSync(all, 'utf8');
     const links = [...source.matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)].map((match) => match[1]);
@@ -725,6 +758,11 @@ function jsonResponse(
 function emitJson(response) {
   console.log(JSON.stringify(response, null, 2));
   process.exitCode = response.code;
+}
+
+function printResults(command, results, json) {
+  if (json) emitJson(jsonResponse(command, { results }));
+  else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
 }
 
 // Shared by init, sync and packs. The packs block is rendered first, so a missing
@@ -810,9 +848,7 @@ export async function run(raw) {
       check: checkRequested,
     } = opts;
     if (command === 'version') {
-      const version = JSON.parse(
-        fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8'),
-      ).version;
+      const version = packageVersion();
       if (json) emitJson(jsonResponse(command, { results: [{ version }] }));
       else console.log(version);
       return;
@@ -849,9 +885,7 @@ export async function run(raw) {
       return;
     }
     if (command === 'upgrade') {
-      const current = JSON.parse(
-        fs.readFileSync(path.join(rootOfPackage, 'package.json'), 'utf8'),
-      ).version;
+      const current = packageVersion();
       let latest = null,
         status = 'not-checked',
         error = null;
@@ -916,8 +950,7 @@ export async function run(raw) {
         savedConfig,
         dryRun,
       });
-      if (json) emitJson(jsonResponse(command, { results }));
-      else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
+      printResults(command, results, json);
       return;
     }
     if (command === 'init' || command === 'sync') {
@@ -930,8 +963,7 @@ export async function run(raw) {
         savedConfig,
         dryRun,
       });
-      if (json) emitJson(jsonResponse(command, { results }));
-      else results.forEach((result) => console.log(`${result.status}: ${result.file}`));
+      printResults(command, results, json);
       return;
     }
     if (command === 'check' || command === 'doctor') {

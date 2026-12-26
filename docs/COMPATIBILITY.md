@@ -1,20 +1,17 @@
 # Adapter sources and verification notes
 
-> **How it fits with DS7.** [DS7](https://github.com/ai-all-ai/ds7) (`@ai.all/ds7`) is a web engineering standard delivered as the `ds7` pack of AI.ALL. AI.ALL works without it. For web projects, install the pack; see [Packs](../README.md#packs).
+Where each native adapter comes from and how to verify that an agent loads it. The CLI implements only the adapters listed in `src/core.js`. This page does not make third-party code available, install plugins or guarantee prompt loading. Review current vendor documentation before relying on a native adapter in a particular version/mode.
 
-
-The CLI implements only the small list in `src/core.js`. This directory does not make third-party code available, install plugins or guarantee prompt loading. Review current vendor documentation before relying on a native adapter in a particular version/mode.
-
-- Codex AGENTS.md: https://developers.openai.com/codex/guides/agents-md
-- Claude Code memory/imports: https://code.claude.com/docs/en/memory
-- Gemini CLI context and imports: https://geminicli.com/docs/cli/gemini-md/
-- Cursor project rules: https://cursor.com/docs/rules
-- OpenCode V2 instructions: https://opencode.ai/docs/instructions
-- Copilot repository instructions: https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions
-- Windsurf rules: https://docs.windsurf.com/windsurf/cascade/memories
-- Roo Code instructions: https://docs.roocode.com/features/custom-instructions
-- Google Antigravity rules: https://antigravity.google/docs/rules
-- Portable Agent Skills: https://agentskills.io/
+- [Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md)
+- [Claude Code memory/imports](https://code.claude.com/docs/en/memory)
+- [Gemini CLI context and imports](https://geminicli.com/docs/cli/gemini-md/)
+- [Cursor project rules](https://cursor.com/docs/rules)
+- [OpenCode V2 instructions](https://opencode.ai/docs/instructions)
+- [Copilot repository instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)
+- [Windsurf rules](https://docs.windsurf.com/windsurf/cascade/memories)
+- [Roo Code instructions](https://docs.roocode.com/features/custom-instructions)
+- [Google Antigravity rules](https://antigravity.google/docs/rules)
+- [Portable Agent Skills](https://agentskills.io/)
 
 ## Smoke test per agent
 
@@ -48,9 +45,9 @@ These are not interchangeable. In particular, selection records project intent, 
 }
 ```
 
-`init`/`sync` use this list unless `--agents` is given. An explicit list updates the config only after the selected files have been preflighted and missing files have been safely created. Existing instructions are preserved; removing an adapter from the list does not remove its file. On a write error, AI.ALL removes only files it created during that operation and leaves an existing config untouched. Config replacement uses a same-directory atomic rename; first creation uses an exclusive hard link so it cannot overwrite a concurrently-created file. `--dry-run` does not write.
+`init`/`sync` use this list unless `--agents` is given. The rules for what is created, kept and rolled back are in [Safety and repeated runs](../README.md#safety-and-repeated-runs). Config replacement uses a same-directory atomic rename; first creation uses an exclusive hard link so it cannot overwrite a concurrently-created file.
 
-The CLI rejects symlinks in managed paths and checks Markdown links for project containment. This avoids following known external links, but portable path-based filesystem APIs cannot eliminate every race if another process replaces a checked parent directory during the operation. Run sync in a repository not concurrently modified by an untrusted process.
+The CLI refuses symlinks in managed paths, but portable path-based filesystem APIs cannot eliminate every race if another process replaces a checked parent directory during the operation. Run sync in a repository not concurrently modified by an untrusted process.
 
 ## Loading and token cost
 

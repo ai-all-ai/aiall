@@ -2,27 +2,17 @@ import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { run as coreRun } from '../src/core.js';
+import { cleanup, cli, packageVersion, repository, run, temp } from './helpers.js';
 
-const cli = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/cli.js');
-const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'aiall-test-'));
-function run(root, ...args) {
-  return spawnSync(process.execPath, [cli, ...args, '--path', root], { encoding: 'utf8' });
-}
 function jsonRun(root, ...args) {
   const result = run(root, ...args, '--json');
   assert.equal(result.stderr, '');
   return { ...result, data: JSON.parse(result.stdout) };
 }
-function cleanup(root) {
-  fs.rmSync(root, { recursive: true, force: true });
-}
 
 test('ecosystem release badges exclude GitHub prereleases', () => {
-  const repository = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   for (const file of ['README.md', 'docs/ECOSYSTEM.md', 'templates/ecosystem.md']) {
     const text = fs.readFileSync(path.join(repository, file), 'utf8');
     assert.doesNotMatch(text, /include_prereleases/);
@@ -506,6 +496,43 @@ test('an ecosystem document from another release is a warning until sync', () =>
   }
 });
 
+test('a guide added by a newer release is a warning until sync', () => {
+  const root = temp();
+  try {
+    assert.equal(run(root, 'init').status, 0);
+    const guide = path.join(root, '.ai/workflows/new-project.md');
+    const all = path.join(root, 'ALL.md');
+    const current = fs.readFileSync(all, 'utf8');
+    assert.match(current, /`aiall\.new-project`/);
+    fs.rmSync(guide);
+    // Deleted in a project of this release: an error.
+    const deleted = run(root, 'check');
+    assert.equal(deleted.status, 1);
+    assert.ok(JSON.parse(deleted.stdout).issues.includes('Missing: .ai/workflows/new-project.md'));
+
+    // Never written, because the project comes from an older release: a warning.
+    const older = current
+      .replace(/^### aiall-core .*$/m, '### aiall-core 1.5.0')
+      .replace(/^- \*\*.*`aiall\.new-project`.*\n/m, '');
+    for (const text of [older, older.replace(/\n/g, '\r\n')]) {
+      fs.writeFileSync(all, text);
+      const outdated = run(root, 'check');
+      assert.equal(outdated.status, 0, outdated.stdout + outdated.stderr);
+      assert.match(JSON.parse(outdated.stdout).warnings[0], /New in this AI\.ALL release/);
+    }
+    // An edited block is still an error.
+    fs.writeFileSync(all, older.replace('`aiall.git`', '`aiall.edited`'));
+    assert.equal(run(root, 'check').status, 1);
+
+    fs.writeFileSync(all, older);
+    assert.equal(run(root, 'sync').status, 0);
+    assert.equal(fs.readFileSync(all, 'utf8'), current);
+    assert.deepEqual(JSON.parse(run(root, 'check').stdout).warnings, []);
+  } finally {
+    cleanup(root);
+  }
+});
+
 test('--check is rejected outside upgrade and writes nothing', () => {
   const root = temp();
   try {
@@ -539,9 +566,7 @@ test('generated guides have no relative links that miss in the project', () => {
 });
 
 test('README examples pin the current version', () => {
-  const repository = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-  const { version } = JSON.parse(fs.readFileSync(path.join(repository, 'package.json'), 'utf8'));
   const readme = fs.readFileSync(path.join(repository, 'README.md'), 'utf8');
   for (const [, pinned] of readme.matchAll(/@ai\.all\/aiall@(\d+\.\d+\.\d+)/g))
-    assert.equal(pinned, version);
+    assert.equal(pinned, packageVersion);
 });

@@ -4,6 +4,20 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-26
+
+### Added
+- `.ai/workflows/new-project.md`: the order of work for a new project (facts, shared parts, one list of pages, content as data, one language first, small checks), routed from `ALL.md` by the directive `aiall.new-project`. Existing projects get it with `aiall sync`.
+- `docs/DOCS-FORMAT.md`: one documentation format for all AI.ALL packages.
+
+### Changed
+- `check` reports a guide that a newer AI.ALL release added as a warning until `sync`, so upgrading does not break `check` in existing projects.
+- The README, contributing and release guides follow the shared documentation format.
+- The registry lists DS7 2.20.0, UI 1.4.0 and DS 1.1.2, and names one owner for each kind of media work: DS7 processes `public/` from the command line, UI owns the interactive source gallery, DS post-processes the build.
+- The packed-CLI check of CI is one script, `scripts/smoke-test.sh`, which also runs locally.
+- Workflows pin GitHub Actions to exact commits, in the shared `publish.yml` as well.
+- Guides link to one owner of each topic instead of repeating it; the generated `.ai/GOVERNANCE.md` no longer repeats the DS7 note of `ALL.md`.
+
 ## [1.5.0] — 2026-12-24
 
 ### Added
@@ -102,7 +116,9 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 - The `ALL.md` template no longer has a routing table; sections are renumbered.
 - Package metadata: public npm access, homepage and bug tracker.
 
-[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/ai-all-ai/aiall/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ai-all-ai/aiall/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/ai-all-ai/aiall/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/ai-all-ai/aiall/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/ai-all-ai/aiall/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/ai-all-ai/aiall/compare/v1.2.0...v1.3.0
