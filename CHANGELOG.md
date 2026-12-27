@@ -4,6 +4,13 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-27
+
+### Changed
+- Review workflow includes consent withdrawal, unsubscribe, licence/provenance, retention/data rights and owner/legal review checks.
+- Optional Graphify automation uses package scripts and selectively tracks review artifacts.
+- AI.ALL can merge DS7, UI and DS graphs for an optional ecosystem-wide Graphify view.
+
 ## [1.6.0] — 2026-12-26
 
 ### Added

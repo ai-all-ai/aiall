@@ -223,7 +223,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes @ai.all/aiall@1.6.0 check
+      - run: npx --yes @ai.all/aiall@1.7.0 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.
@@ -267,6 +267,19 @@ bash scripts/release-check.sh   # clean tree, unused tag, CHANGELOG section, unu
 ```
 
 **Pushing a `vX.Y.Z` tag publishes the package**: npm first, then the GitHub Release and the Homebrew formula. Push it only when the release is approved, and never republish an existing version. The full sequence and the shared workflow are described in [docs/RELEASE.md](docs/RELEASE.md).
+
+## Graph navigation
+
+When Graphify is installed, refresh project navigation after structural code or documentation changes:
+
+```bash
+npm run graphify:update
+npm run graphify:check
+npm run graphify:merge
+```
+
+Commit `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` and `graphify-out/wiki/index.md`.
+Leave cache, HTML, hidden build state and generated community articles out of Git.
 
 ## Contributing and security
 
