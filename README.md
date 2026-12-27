@@ -223,7 +223,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes @ai.all/aiall@1.7.0 check
+      - run: npx --yes @ai.all/aiall@1.7.1 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.
@@ -270,16 +270,7 @@ bash scripts/release-check.sh   # clean tree, unused tag, CHANGELOG section, unu
 
 ## Graph navigation
 
-When Graphify is installed, refresh project navigation after structural code or documentation changes:
-
-```bash
-npm run graphify:update
-npm run graphify:check
-npm run graphify:merge
-```
-
-Commit `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md` and `graphify-out/wiki/index.md`.
-Leave cache, HTML, hidden build state and generated community articles out of Git.
+When Graphify is installed, see [docs/GRAPHIFY.md](docs/GRAPHIFY.md) for update, check, ecosystem merge and tracked artifact rules.
 
 ## Contributing and security
 

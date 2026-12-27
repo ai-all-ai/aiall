@@ -312,6 +312,40 @@ function syncTarget(id, dir) {
   }
 
   const readme = normalize(fs.readFileSync(path.join(dir, 'README.md'), 'utf8'));
+  if (id === 'aiall') {
+    for (const [, pinned] of readme.matchAll(/@ai\.all\/aiall@(\d+\.\d+\.\d+)/g))
+      assert(
+        pinned === manifest.version,
+        `aiall/README.md pins @ai.all/aiall@${pinned}, expected ${manifest.version}`,
+      );
+  }
+  if (id === 'ui') {
+    const packPath = path.join(dir, 'aiall-pack.json');
+    if (fs.existsSync(packPath)) {
+      const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+      assert(
+        pack.version === manifest.version,
+        `ui/aiall-pack.json has version ${pack.version}, expected ${manifest.version}`,
+      );
+    }
+  }
+  if (id === 'ds7') {
+    for (const [rel, re] of [
+      ['ALL.md', /\*\*Version:\*\*\s*(\d+\.\d+\.\d+)/],
+      ['SPEC.md', /^Version\s+(\d+\.\d+\.\d+)\./m],
+      ['README.md', /site\.yml@v(\d+\.\d+\.\d+)/],
+      ['.github/workflows/site.yml', /site\.yml@v(\d+\.\d+\.\d+)/],
+    ]) {
+      const file = path.join(dir, rel);
+      if (!fs.existsSync(file)) continue;
+      const match = re.exec(fs.readFileSync(file, 'utf8'));
+      if (match)
+        assert(
+          match[1] === manifest.version,
+          `ds7/${rel} has version ${match[1]}, expected ${manifest.version}`,
+        );
+    }
+  }
   const withEcosystem = replaceBlock(readme, readmeSection(), `${id}/README.md`);
   const readmeContent = replaceBlock(
     withEcosystem,

@@ -4,6 +4,15 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-12-27
+
+### Added
+- `ecosystem:check` now validates pinned versions in `aiall/README.md`, `ui/aiall-pack.json`, `ds7/ALL.md`, `ds7/SPEC.md`, `ds7/README.md` and `ds7/.github/workflows/site.yml`.
+- Added [docs/GRAPHIFY.md](docs/GRAPHIFY.md) as the single home for optional Graphify automation and tracked artifact rules.
+
+### Changed
+- `README.md` links to `docs/GRAPHIFY.md` instead of repeating Graphify commands.
+
 ## [1.7.0] — 2026-12-27
 
 ### Changed
