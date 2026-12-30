@@ -223,7 +223,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npx --yes @ai.all/aiall@1.7.1 check
+      - run: npx --yes @ai.all/aiall@1.7.2 check
 ```
 
 Pin a tested release and update deliberately; CI checks structure, **not** that each IDE loads the files.

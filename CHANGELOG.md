@@ -4,6 +4,12 @@ All notable changes to AI.ALL are recorded here. Format: [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [1.7.2] — 2026-12-30
+
+### Changed
+- Updated ecosystem registry snapshot (`src/ecosystem.json`) with tested versions from the `1.7.1` / `1.6.2` / `1.1.5` / `2.22.2` release wave.
+- Deduplicated Graphify and ownership guidance across UI, DS and DS7 so each topic has one home.
+
 ## [1.7.1] — 2026-12-27
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-27",
+  "checkedOn": "2026-12-30",
   "brand": {
     "name": "AI.ALL",
     "owner": "Igor Orlov",
@@ -23,8 +23,8 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.7.1",
-        "tested": "1.7.0"
+        "local": "1.7.2",
+        "tested": "1.7.1"
       },
       "install": {
         "bin": "aiall",
@@ -62,8 +62,8 @@
         }
       ],
       "versions": {
-        "local": "2.22.2",
-        "tested": "2.21.1"
+        "local": "2.22.3",
+        "tested": "2.22.2"
       },
       "install": {
         "bin": "ds7",
@@ -100,8 +100,8 @@
         }
       ],
       "versions": {
-        "local": "1.6.2",
-        "tested": "1.5.0"
+        "local": "1.6.3",
+        "tested": "1.6.2"
       },
       "install": {
         "bin": "ui",
@@ -125,8 +125,8 @@
       ],
       "dependencies": [],
       "versions": {
-        "local": "1.1.5",
-        "tested": "1.1.2"
+        "local": "1.1.6",
+        "tested": "1.1.5"
       },
       "install": {
         "bin": "ds",
